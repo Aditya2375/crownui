@@ -11,8 +11,8 @@ pub struct AppIconPlacement {
     pub corner_radius: f32,
 }
 
-/// How many windows an application has and whether one of them is focused, as the compositor
-/// reports it to launchers.
+/// How many windows an application has, how many of them work for an AI agent and whether one of
+/// them is focused, as the compositor reports it to launchers.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct AppWindows {
     /// The application's id, compared without regard to ASCII case.
@@ -21,4 +21,7 @@ pub struct AppWindows {
     pub count: u32,
     /// Whether one of its windows has keyboard focus.
     pub focused: bool,
+    /// Of its windows, the ones on an agent workspace. Always 0 on a compositor that does not
+    /// report agent workspaces.
+    pub agent_count: u32,
 }

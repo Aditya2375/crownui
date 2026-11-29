@@ -106,6 +106,7 @@ fn windows(count: u32, focused: bool) -> AppWindows {
         app_id: APP.into(),
         count,
         focused,
+        agent_count: 0,
     }
 }
 

@@ -42,7 +42,7 @@ impl Drop for AppIcon {
 impl AppIconsGlobal {
     pub(crate) fn bind(globals: &GlobalList, qh: &QueueHandle<WaylandPlatform>) -> Option<Self> {
         Some(Self {
-            manager: globals.bind(qh, 1..=2, AppIconManagerData).ok()?,
+            manager: globals.bind(qh, 1..=3, AppIconManagerData).ok()?,
             icons: Vec::new(),
             running: Vec::new(),
         })
@@ -62,19 +62,49 @@ impl AppIconsGlobal {
     }
 }
 
-/// Records `update` in `running`, dropping the application once it has no window left.
-fn remember(running: &mut Vec<AppWindows>, update: &AppWindows) {
-    let known = running
+fn position(running: &[AppWindows], app_id: &str) -> Option<usize> {
+    running
         .iter()
-        .position(|app| app.app_id.eq_ignore_ascii_case(&update.app_id));
-    match (known, update.count) {
+        .position(|app| app.app_id.eq_ignore_ascii_case(app_id))
+}
+
+/// Records an `app_windows` report in `running` and returns the update to deliver. The
+/// application keeps the agent count of its last `agent_windows` report, but never more than the
+/// windows it has. An application with no window left is dropped.
+fn record_windows(
+    running: &mut Vec<AppWindows>,
+    app_id: String,
+    count: u32,
+    focused: bool,
+) -> AppWindows {
+    let known = position(running, &app_id);
+    let update = AppWindows {
+        agent_count: known.map_or(0, |index| running[index].agent_count.min(count)),
+        app_id,
+        count,
+        focused,
+    };
+    match (known, count) {
         (Some(index), 0) => {
             running.remove(index);
         }
-        (Some(index), _) => running[index].clone_from(update),
+        (Some(index), _) => running[index].clone_from(&update),
         (None, 0) => {}
         (None, _) => running.push(update.clone()),
     }
+    update
+}
+
+/// Records an `agent_windows` report in `running` and returns the update to deliver, or `None`
+/// for an application with no windows.
+fn record_agent_windows(
+    running: &mut [AppWindows],
+    app_id: &str,
+    agent_count: u32,
+) -> Option<AppWindows> {
+    let app = &mut running[position(running, app_id)?];
+    app.agent_count = agent_count;
+    Some(app.clone())
 }
 
 /// The rectangle in whole logical pixels, or `None` when the compositor would reject it.
@@ -164,10 +194,27 @@ impl WaylandPlatform {
         );
     }
 
-    fn app_windows_changed(&mut self, update: AppWindows) {
-        if let Some(icons) = self.crown.app_icons.as_mut() {
-            remember(&mut icons.running, &update);
-        }
+    fn app_windows_changed(&mut self, app_id: String, count: u32, focused: bool) {
+        let Some(icons) = self.crown.app_icons.as_mut() else {
+            return;
+        };
+        let update = record_windows(&mut icons.running, app_id, count, focused);
+        self.deliver_app_windows(update);
+    }
+
+    fn agent_windows_changed(&mut self, app_id: &str, agent_count: u32) {
+        let Some(update) = self
+            .crown
+            .app_icons
+            .as_mut()
+            .and_then(|icons| record_agent_windows(&mut icons.running, app_id, agent_count))
+        else {
+            return;
+        };
+        self.deliver_app_windows(update);
+    }
+
+    fn deliver_app_windows(&mut self, update: AppWindows) {
         self.pending_events.extend(
             self.windows.keys().map(|&window| {
                 QueuedEvent::Window(window, WindowEvent::AppWindows(update.clone()))
@@ -187,17 +234,17 @@ impl Dispatch2<CrownosAppIconManagerV1, WaylandPlatform> for AppIconManagerData 
         _: &Connection,
         _: &QueueHandle<WaylandPlatform>,
     ) {
-        if let crownos_app_icon_manager_v1::Event::AppWindows {
-            app_id,
-            count,
-            focused,
-        } = event
-        {
-            state.app_windows_changed(AppWindows {
+        match event {
+            crownos_app_icon_manager_v1::Event::AppWindows {
                 app_id,
                 count,
-                focused: focused != 0,
-            });
+                focused,
+            } => state.app_windows_changed(app_id, count, focused != 0),
+            crownos_app_icon_manager_v1::Event::AgentWindows {
+                app_id,
+                agent_count,
+            } => state.agent_windows_changed(&app_id, agent_count),
+            _ => {}
         }
     }
 }
@@ -246,34 +293,62 @@ mod tests {
 
     use super::*;
 
-    fn app(app_id: &str, count: u32, focused: bool) -> AppWindows {
+    fn app(app_id: &str, count: u32, focused: bool, agent_count: u32) -> AppWindows {
         AppWindows {
             app_id: app_id.to_owned(),
             count,
             focused,
+            agent_count,
         }
+    }
+
+    fn report(running: &mut Vec<AppWindows>, app_id: &str, count: u32, focused: bool) {
+        record_windows(running, app_id.to_owned(), count, focused);
     }
 
     #[test]
     fn the_latest_report_of_an_app_replaces_the_previous_one() {
         let mut running = Vec::new();
-        remember(&mut running, &app("org.example.Editor", 1, false));
-        remember(&mut running, &app("org.example.Files", 2, false));
-        remember(&mut running, &app("ORG.example.editor", 3, true));
+        report(&mut running, "org.example.Editor", 1, false);
+        report(&mut running, "org.example.Files", 2, false);
+        report(&mut running, "ORG.example.editor", 3, true);
         assert_eq!(
             running,
             [
-                app("ORG.example.editor", 3, true),
-                app("org.example.Files", 2, false)
+                app("ORG.example.editor", 3, true, 0),
+                app("org.example.Files", 2, false, 0)
             ]
         );
     }
 
     #[test]
     fn an_app_without_windows_is_forgotten() {
-        let mut running = vec![app("org.example.Editor", 1, true)];
-        remember(&mut running, &app("org.example.Files", 0, false));
-        remember(&mut running, &app("org.example.editor", 0, false));
+        let mut running = vec![app("org.example.Editor", 1, true, 1)];
+        report(&mut running, "org.example.Files", 0, false);
+        let update = record_windows(&mut running, "org.example.editor".to_owned(), 0, false);
+        assert!(running.is_empty());
+        assert_eq!(update.agent_count, 0);
+    }
+
+    #[test]
+    fn an_agent_report_updates_the_app_and_stays_across_window_reports() {
+        let mut running = Vec::new();
+        report(&mut running, "org.example.Editor", 2, false);
+        assert_eq!(
+            record_agent_windows(&mut running, "ORG.example.editor", 1),
+            Some(app("org.example.Editor", 2, false, 1))
+        );
+        report(&mut running, "org.example.Editor", 3, true);
+        assert_eq!(running, [app("org.example.Editor", 3, true, 1)]);
+    }
+
+    #[test]
+    fn an_agent_report_for_an_app_without_windows_is_not_delivered() {
+        let mut running = Vec::new();
+        assert_eq!(
+            record_agent_windows(&mut running, "org.example.Editor", 1),
+            None
+        );
         assert!(running.is_empty());
     }
 

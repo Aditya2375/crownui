@@ -257,7 +257,7 @@ app.click(role(Role::Button).name("drag"))
 These play what the CrownOS compositor tells a dock or launcher. They reach `cx.on_app_windows`, `cx.on_app_icon_lifted` and `cx.on_launch_app`.
 
 ```rust
-app.app_windows(AppWindows { app_id: "files".into(), count: 2, focused: true });
+app.app_windows(AppWindows { app_id: "files".into(), count: 2, focused: true, agent_count: 0 });
 app.launch_app("files");
 ```
 

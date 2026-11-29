@@ -184,7 +184,7 @@ A dock or launcher tells the compositor where it draws each app's icon, so windo
 - `remove_app_icon` (`fn(&mut self, &str)`): Stops showing the icon of an app.
 - `activate_app_icon` (`fn(&mut self, &str) -> bool`): Hands a click on an icon to the compositor, which restores and focuses the app's windows or asks `on_launch_app` listeners to start it. Returns `false` when the platform has no app icons or the window does not show this one, so the caller starts the app itself. The result is `#[must_use]`.
 - `on_launch_app` (`fn(&mut self, impl FnMut(&mut Cx, &str) + 'static)`): Calls the listener with the app id when the compositor asks to start an app whose icon was activated, until the current scope ends.
-- `on_app_windows` (`fn(&mut self, impl FnMut(&mut Cx, &AppWindows) + 'static)`): Calls the listener whenever an app's windows change, starting with every app already running. `AppWindows` has `app_id`, `count` and `focused`. A count of 0 means the app has no window left.
+- `on_app_windows` (`fn(&mut self, impl FnMut(&mut Cx, &AppWindows) + 'static)`): Calls the listener whenever an app's windows change, starting with every app already running. `AppWindows` has `app_id`, `count`, `focused` and `agent_count`, the windows on an agent workspace (always 0 when the compositor does not report agent workspaces). A count of 0 means the app has no window left.
 - `on_app_icon_lifted` (`fn(&mut self, impl FnMut(&mut Cx, &str, bool) + 'static)`): Calls the listener with `true` when the compositor starts drawing an app's icon as part of a window's motion, and `false` when it stops. In between, the icon keeps its place but should not be drawn.
 
 ## Images

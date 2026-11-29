@@ -743,6 +743,7 @@ pub struct windowing::AppIconPlacement
 pub windowing::AppIconPlacement::corner_radius: f32
 pub windowing::AppIconPlacement::rect: geometry::rect::Rect
 pub struct windowing::AppWindows
+pub windowing::AppWindows::agent_count: u32
 pub windowing::AppWindows::app_id: alloc::string::String
 pub windowing::AppWindows::count: u32
 pub windowing::AppWindows::focused: bool

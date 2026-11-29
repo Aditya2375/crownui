@@ -44,9 +44,9 @@ impl Cx {
         self.listen_to_app_icons(AppIconListener::Launch(Box::new(listener)));
     }
 
-    /// Calls `listener` whenever an app's windows change: how many it has and whether one is
-    /// focused, starting with every app already running, until the calling component unmounts.
-    /// A count of 0 means the app has no window left.
+    /// Calls `listener` whenever an app's windows change: how many it has, how many are on an
+    /// agent workspace and whether one is focused, starting with every app already running, until
+    /// the calling component unmounts. A count of 0 means the app has no window left.
     pub fn on_app_windows(&mut self, listener: impl FnMut(&mut Cx, &AppWindows) + 'static) {
         self.listen_to_app_icons(AppIconListener::Windows(Box::new(listener)));
     }
