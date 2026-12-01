@@ -14,6 +14,10 @@ use super::{
 const LIGHT_TITLE_BAR: Color = rgb(0xebebed);
 /// The compositor's dark title bar.
 const DARK_TITLE_BAR: Color = rgb(0x2b2b30);
+/// The tint of the compositor's light title bar glass, for the sidebar on the frame glass.
+const LIGHT_FRAME_GLASS: Color = tint(0xebebed, 0xba);
+/// The tint of the compositor's dark title bar glass.
+const DARK_FRAME_GLASS: Color = tint(0x2b2b30, 0xcc);
 
 /// A color from `0xRRGGBB` and an explicit 8-bit alpha.
 const fn tint(hex: u32, alpha: u8) -> Color {
@@ -147,7 +151,7 @@ impl Theme {
                 selected_text: rgb(0xffffff),
             },
             sidebar: SidebarColors {
-                bg: LIGHT_TITLE_BAR,
+                bg: LIGHT_FRAME_GLASS,
                 separator: rgb(0xeae8f2),
                 text: rgb(0x646464),
                 selected_text: rgb(0x545454),
@@ -233,7 +237,7 @@ impl Theme {
                 selected_text: rgb(0xffffff),
             },
             sidebar: SidebarColors {
-                bg: DARK_TITLE_BAR,
+                bg: DARK_FRAME_GLASS,
                 separator: rgb(0x262628),
                 text: rgb(0xa1a1aa),
                 selected_text: rgb(0xfafafa),

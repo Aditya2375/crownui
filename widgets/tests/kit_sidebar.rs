@@ -3,9 +3,9 @@ use reactive::Signal;
 use view::{Listeners, Semantic, Styled, View, bind, component};
 use widgets::{
     kit::{
-        SearchOptions, Theme, button, icons, provide_theme, sidebar, sidebar_brand, sidebar_column,
-        sidebar_group, sidebar_item, sidebar_search, sidebar_section, sidebar_separator,
-        sidebar_subitem, sidebar_with_header,
+        FRAME_GLASS, SearchOptions, Theme, button, icons, provide_theme, sidebar, sidebar_brand,
+        sidebar_column, sidebar_group, sidebar_item, sidebar_search, sidebar_section,
+        sidebar_separator, sidebar_subitem, sidebar_with_header,
     },
     spacer, text,
 };
@@ -260,6 +260,36 @@ fn switching_themes_repaints_the_pill() {
     let frame = app.frame_snapshot();
     assert!(frame.contains(&fill_row("#b0b0b080")), "{frame}");
     assert!(!frame.contains(&fill_row(PILL_FILL)), "{frame}");
+}
+
+#[test]
+fn the_shell_stands_on_the_frame_glass() {
+    let mut app = TestApp::new(sidebar_demo(Theme::dark()));
+    let materials = app.ui().materials();
+    assert!(
+        materials
+            .iter()
+            .any(|(_, material)| *material == FRAME_GLASS),
+        "{materials:?}"
+    );
+}
+
+#[test]
+fn the_frame_is_tinted_glass_only_where_the_platform_blurs() {
+    let mut app = TestApp::new(sidebar_demo(Theme::dark()));
+    assert!(
+        app.frame_snapshot().contains("#2b2b30ff"),
+        "{}",
+        app.frame_snapshot()
+    );
+    app.ui().set_platform_capabilities(windowing::Capabilities {
+        materials: true,
+        ..windowing::Capabilities::default()
+    });
+    app.settle();
+    let frame = app.frame_snapshot();
+    assert!(frame.contains("#2b2b30cc"), "{frame}");
+    assert!(!frame.contains("#2b2b30ff"), "{frame}");
 }
 
 fn vstack_of(theme: Signal<Theme>) -> impl View {

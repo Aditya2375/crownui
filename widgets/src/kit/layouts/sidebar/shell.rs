@@ -5,9 +5,9 @@ use super::{
     menu::{SidebarMenuKind, menu_column},
 };
 use crate::{
-    kit::use_theme,
+    kit::{FRAME_GLASS, frame_glass::frame_glass_tint},
     stack::{StackKind, hstack, vstack},
-    util::{spring, themed::bind_themed_style},
+    util::spring,
 };
 
 pub(super) const LAYOUT_PADDING: f32 = 6.0;
@@ -15,8 +15,9 @@ const HEADER_GAP: f32 = 8.0;
 
 type Shell<Menus, Body> = Element<SidebarShellKind<(Element<SidebarMenuKind<Menus>>, Body)>>;
 
-/// The kind behind [`sidebar`] and [`sidebar_with_header`]: a row painted in the title bar's
-/// color, so the menu column and the toolbar read as the window's frame around the card.
+/// The kind behind [`sidebar`] and [`sidebar_with_header`]: a row of frame glass, like the title
+/// bar that the compositor draws, so the menu column and the toolbar read as the window's frame
+/// around the card.
 pub struct SidebarShellKind<Children> {
     children: Children,
 }
@@ -25,13 +26,14 @@ impl<Children: ViewSeq> Kind for SidebarShellKind<Children> {
     const NAME: &'static str = "kit_sidebar_shell";
 
     fn mount(self, cx: &mut Cx, node: NodeId) {
-        let theme = use_theme(cx);
         cx.set_default_style(
             node,
             StyleProp::FlexDirection(layouting::FlexDirection::Row),
         );
-        bind_themed_style(cx, node, theme, |theme| {
-            StyleProp::Background(Some(theme.sidebar.bg))
+        cx.set_default_style(node, StyleProp::Material(Some(FRAME_GLASS)));
+        let mut tint = frame_glass_tint(cx);
+        cx.bind_style(node, move |runtime| {
+            StyleProp::Background(Some(tint(runtime)))
         });
         cx.set_children(node, self.children);
     }

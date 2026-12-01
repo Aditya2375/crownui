@@ -10,6 +10,7 @@ mod context_menu;
 mod dialog;
 mod divider;
 mod font;
+mod frame_glass;
 mod icon;
 mod keybind_input;
 mod layouts;
@@ -64,6 +65,7 @@ pub use context_menu::{
 pub use dialog::{DialogKind, DialogOptions, DialogPanelKind, DialogSheetKind, dialog};
 pub use divider::{DividerKind, DividerOptions, divider};
 pub use font::{INTER_FAMILY, TEXT_SIZE, inter_font};
+pub use frame_glass::{FRAME_GLASS, frame_glass_color};
 pub use icon::{IconKind, icon, icon_colored, icon_muted, icons};
 pub use keybind_input::{KeybindInputKind, KeybindInputOptions, keybind_input};
 pub use layouts::{
