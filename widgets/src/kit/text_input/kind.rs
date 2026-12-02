@@ -40,6 +40,7 @@ pub struct TextInputKind {
     pub(crate) read_only: bool,
     pub(crate) role: Role,
     pub(crate) selection: Option<Signal<Selection>>,
+    pub(crate) completion: Option<Signal<String>>,
 }
 
 impl TextInputKind {
@@ -55,6 +56,7 @@ impl TextInputKind {
             read_only: false,
             role: Role::TextField,
             selection: None,
+            completion: None,
         }
     }
 
@@ -101,6 +103,7 @@ impl Kind for TextInputKind {
             selection,
             secret: self.secret,
             read_only: self.read_only,
+            completion: self.completion,
         };
         let size = cx.observe_size(node);
 

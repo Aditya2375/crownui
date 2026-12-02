@@ -29,6 +29,7 @@ pub struct SearchKind {
     pub(super) max_suggestions: usize,
     pub(super) on_select: Option<SelectHandler>,
     pub(super) focus_basis: Option<FocusBasis>,
+    pub(super) pick_required: Option<Signal<bool>>,
 }
 
 /// The flex basis a search bar rests at and the one it widens to while focused.
@@ -52,6 +53,7 @@ impl SearchKind {
             max_suggestions: DEFAULT_MAX_ROWS,
             on_select: None,
             focus_basis: None,
+            pick_required: None,
         }
     }
 }
@@ -66,6 +68,7 @@ impl Kind for SearchKind {
             max_suggestions,
             on_select,
             focus_basis,
+            pick_required,
         } = self;
         let theme = use_theme(cx);
         let disabled = cx.observe_disabled(node);
@@ -143,6 +146,12 @@ impl Kind for SearchKind {
             field,
             Listener::Submit(Box::new(move |cx, event| {
                 let highlighted = state.highlight.get(cx);
+                let must_pick = pick_required.is_some_and(|required| required.get(cx));
+                if highlighted.is_none() && must_pick {
+                    event.stop_propagation();
+                    state.step(cx, Step::Next);
+                    return;
+                }
                 state.dismiss(cx);
                 if let Some(index) = highlighted {
                     event.stop_propagation();

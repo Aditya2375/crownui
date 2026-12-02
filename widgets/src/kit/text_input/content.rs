@@ -114,7 +114,16 @@ pub(super) fn mount_content(cx: &mut Cx, input: ContentInput) -> Content {
             .overflow_hidden(),
     );
     let placeholder = cx.build(placeholder);
-    cx.adopt_children(viewport, vec![placeholder, row]);
+    let ghost = editor
+        .completion
+        .map(|_| mount_ghost(cx, theme, editor, focused, disabled, scroll));
+    cx.adopt_children(
+        viewport,
+        [Some(placeholder), ghost, Some(row)]
+            .into_iter()
+            .flatten()
+            .collect(),
+    );
 
     let (viewport_size, row_size) = (cx.observe_size(viewport), cx.observe_size(row));
     let (before_size, selected_size) = (cx.observe_size(before), cx.observe_size(selected));
@@ -143,4 +152,37 @@ pub(super) fn mount_content(cx: &mut Cx, input: ContentInput) -> Content {
         row_size,
         scroll,
     }
+}
+
+/// The muted rest of the completion, drawn after an invisible copy of the value so it starts
+/// where the caret is.
+fn mount_ghost(
+    cx: &mut Cx,
+    theme: Signal<Theme>,
+    editor: Editor,
+    focused: Signal<bool>,
+    disabled: Signal<bool>,
+    scroll: Signal<f32>,
+) -> NodeId {
+    cx.build(
+        hstack((
+            text(bind(move |runtime| editor.value.get(runtime)))
+                .shrink(0.0)
+                .text_color(geometry::TRANSPARENT),
+            text(bind(move |runtime| editor.completion_rest(runtime)))
+                .shrink(0.0)
+                .text_color(themed(theme, |theme| theme.popover.muted_text)),
+        ))
+        .absolute()
+        .top(0.0)
+        .bottom(0.0)
+        .left(0.0)
+        .items_center()
+        .translate(bind(move |runtime| Vector::new(-scroll.get(runtime), 0.0)))
+        .hidden(bind(move |runtime| {
+            !focused.get(runtime)
+                || disabled.get(runtime)
+                || editor.completion_rest(runtime).is_empty()
+        })),
+    )
 }

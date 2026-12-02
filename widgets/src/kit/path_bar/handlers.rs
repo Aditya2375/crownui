@@ -5,10 +5,11 @@ pub(super) type SelectHandler = Box<dyn FnMut(&mut Cx, usize)>;
 pub(super) type DragOverHandler = Box<dyn FnMut(&mut Cx, usize, &mut Event<DragOverEvent>)>;
 pub(super) type DropHandler = Box<dyn FnMut(&mut Cx, usize, &mut Event<DropEvent>)>;
 
-/// What a path bar runs when a segment is chosen or a drag reaches one.
+/// What a path bar runs when a segment is chosen, double-clicked or reached by a drag.
 #[derive(Default)]
 pub(super) struct SegmentHandlers {
     pub(super) select: Option<SelectHandler>,
+    pub(super) double_click: Option<SelectHandler>,
     pub(super) drag_over: Option<DragOverHandler>,
     pub(super) drop: Option<DropHandler>,
 }

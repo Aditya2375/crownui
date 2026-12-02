@@ -1,3 +1,4 @@
+use reactive::Signal;
 use view::{Element, Semantic, Styled};
 
 use super::{
@@ -59,6 +60,13 @@ pub trait TextInputOptions: Styled {
     /// technology, agents and the clipboard.
     fn secret(self) -> Self {
         self.configure_input(|kind| kind.secret = true).secure()
+    }
+
+    /// A suggested value that continues what is typed. While the caret is at the end, the rest of
+    /// it shows muted after the caret, and Tab accepts it. Tab moves focus as usual when there
+    /// is nothing to accept.
+    fn completion(self, completion: Signal<String>) -> Self {
+        self.configure_input(|kind| kind.completion = Some(completion))
     }
 
     /// Keeps the value selectable and copyable but refuses every edit.

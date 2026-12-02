@@ -227,6 +227,36 @@ fn enter_with_nothing_highlighted_submits_the_query() {
 }
 
 #[test]
+fn a_required_pick_turns_enter_into_highlighting_the_first_row() {
+    let mut app = TestApp::new(component(|cx| {
+        provide_theme(cx, Theme::dark());
+        let query = cx.signal(String::new());
+        let picked = cx.signal(String::from("none"));
+        let rows = filtered_rows(cx, query);
+        let required = cx.signal(true);
+        vstack((
+            search(query)
+                .suggestions(rows)
+                .requires_pick(required)
+                .on_select(move |cx, index| picked.set(cx, format!("#{index}")))
+                .on_submit(move |cx, event| picked.set(cx, format!("submit {}", event.value))),
+            text(bind(move |runtime| {
+                format!("picked={}", picked.get(runtime))
+            })),
+        ))
+        .p(BAR_ORIGIN)
+    }));
+    app.focus(bar());
+    app.type_text("i");
+    app.press_key("Enter");
+    assert_eq!(picked(&mut app), "picked=none");
+    app.settle();
+    assert_eq!(app.count(rows()), 2, "the popup stays up");
+    app.press_key("Enter");
+    assert_eq!(picked(&mut app), "picked=#0");
+}
+
+#[test]
 fn escape_dismisses_and_an_arrow_brings_it_back() {
     let mut app = focused_app();
     app.press_key("Escape");

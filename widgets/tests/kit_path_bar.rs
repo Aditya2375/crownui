@@ -127,3 +127,26 @@ fn a_segment_whose_handler_refuses_stays_unlit() {
     app.drag_leave();
     assert!(shows(&mut app, "idle"));
 }
+
+#[test]
+fn double_clicking_a_segment_reports_its_index() {
+    let mut app = TestApp::new(component(|cx| {
+        provide_theme(cx, Theme::dark());
+        let path = cx.signal(segments());
+        let status = cx.signal(String::from("idle"));
+        let bar = path_bar(path, |_, _| {}).on_segment_double_click(move |cx, index| {
+            status.set(cx, format!("edit {index}"));
+        });
+        vstack((
+            hstack(bar).w(600.0).h(32.0),
+            text(bind(move |rt| status.get(rt))),
+        ))
+        .p(16.0)
+        .items_start()
+    }));
+    app.settle();
+    app.click(role(Role::Button).name("crownos"));
+    assert!(shows(&mut app, "idle"));
+    app.double_click(role(Role::Button).name("crownos"));
+    assert!(shows(&mut app, "edit 3"));
+}

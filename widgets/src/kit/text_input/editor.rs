@@ -22,6 +22,7 @@ pub(super) struct Editor {
     pub(super) selection: Signal<Selection>,
     pub(super) secret: bool,
     pub(super) read_only: bool,
+    pub(super) completion: Option<Signal<String>>,
 }
 
 impl Editor {
@@ -44,6 +45,35 @@ impl Editor {
                 part.to_owned()
             }
         })
+    }
+
+    /// The part of the completion after the typed text. It is empty unless something is
+    /// typed, the completion continues it, and the caret is at the end with nothing selected.
+    pub(super) fn completion_rest(self, runtime: &mut Runtime) -> String {
+        let Some(completion) = self.completion.filter(|_| !self.secret && !self.read_only) else {
+            return String::new();
+        };
+        let selection = self.selection_now(runtime);
+        let typed = self.value.get(runtime);
+        let at_end = selection.anchor == typed.len() && selection.caret == typed.len();
+        if typed.is_empty() || !at_end {
+            return String::new();
+        }
+        completion.with(runtime, |completion| {
+            completion
+                .strip_prefix(typed.as_str())
+                .unwrap_or_default()
+                .to_owned()
+        })
+    }
+
+    fn accept_completion(self, cx: &mut Cx) -> bool {
+        let rest = self.completion_rest(cx);
+        if rest.is_empty() {
+            return false;
+        }
+        self.insert(cx, &rest);
+        true
     }
 
     fn edit(self, cx: &mut Cx, apply: impl FnOnce(&mut String, Selection) -> Option<Selection>) {
@@ -149,6 +179,7 @@ impl Editor {
             Key::Named(NamedKey::End | NamedKey::ArrowDown) => self.moved(cx, Motion::End, extend),
             Key::Named(NamedKey::Backspace) => self.deleted(cx, previous),
             Key::Named(NamedKey::Delete) => self.deleted(cx, next),
+            Key::Named(NamedKey::Tab) if modifiers.is_empty() => self.accept_completion(cx),
             Key::Named(NamedKey::Enter) => {
                 self.submit(cx);
                 true

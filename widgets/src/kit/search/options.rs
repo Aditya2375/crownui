@@ -23,6 +23,10 @@ pub trait SearchOptions: Sized {
 
     /// Rests at a flex basis of `resting` and springs to `focused` while the bar has focus.
     fn widens_on_focus(self, resting: f32, focused: f32) -> Self;
+
+    /// While `required` holds, Enter cannot submit what is typed. It picks the highlighted
+    /// suggestion, or highlights the first one and keeps the popup up.
+    fn requires_pick(self, required: Signal<bool>) -> Self;
 }
 
 impl SearchOptions for Element<SearchKind> {
@@ -40,6 +44,10 @@ impl SearchOptions for Element<SearchKind> {
 
     fn widens_on_focus(self, resting: f32, focused: f32) -> Self {
         self.configure(|kind| kind.focus_basis = Some(FocusBasis { resting, focused }))
+    }
+
+    fn requires_pick(self, required: Signal<bool>) -> Self {
+        self.configure(|kind| kind.pick_required = Some(required))
     }
 }
 

@@ -614,3 +614,55 @@ fn a_pasted_clipboard_inserts_at_the_caret() {
     deliver(&mut app, WindowEvent::ClipboardText("bc".into()));
     assert_eq!(echoed(&mut app), "value=[abcd]");
 }
+
+fn completing(initial: &'static str, completion: &'static str) -> TestApp {
+    TestApp::new(component(move |cx| {
+        provide_theme(cx, Theme::dark());
+        let value = cx.signal(initial.to_owned());
+        let suggested = cx.signal(completion.to_owned());
+        vstack((
+            text_input(value).label("Path").completion(suggested),
+            text(bind(move |runtime| {
+                format!("value=[{}]", value.get(runtime))
+            })),
+        ))
+        .p(FIELD_ORIGIN)
+        .gap(8.0)
+    }))
+}
+
+#[test]
+fn tab_accepts_a_completion_that_continues_the_typed_text() {
+    let mut app = completing("", "/home/alex/");
+    typed(&mut app, "/ho");
+    app.press_key("Tab");
+    assert_eq!(echoed(&mut app), "value=[/home/alex/]");
+}
+
+#[test]
+fn the_rest_of_a_completion_shows_muted_after_the_caret() {
+    let mut app = completing("", "/home/alex/");
+    typed(&mut app, "/ho");
+    app.settle();
+    assert!(app.frame_snapshot().contains("text \"me/alex/\""));
+    app.press_key("ArrowLeft");
+    app.settle();
+    assert!(!app.frame_snapshot().contains("text \"me/alex/\""));
+}
+
+#[test]
+fn tab_leaves_the_value_alone_when_the_completion_does_not_continue_it() {
+    let mut app = completing("", "/usr/");
+    typed(&mut app, "/ho");
+    app.press_key("Tab");
+    assert_eq!(echoed(&mut app), "value=[/ho]");
+}
+
+#[test]
+fn tab_leaves_the_value_alone_when_the_caret_is_not_at_the_end() {
+    let mut app = completing("", "/home/alex/");
+    typed(&mut app, "/ho");
+    app.press_key("ArrowLeft");
+    app.press_key("Tab");
+    assert_eq!(echoed(&mut app), "value=[/ho]");
+}

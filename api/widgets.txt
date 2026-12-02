@@ -672,9 +672,11 @@ pub fn widgets::kit::PanelSliderOptions::glyph(self, impl core::ops::function::F
 impl widgets::kit::PanelSliderOptions for view::element::Element<widgets::kit::PanelSliderKind>
 pub fn view::element::Element<widgets::kit::PanelSliderKind>::glyph(self, impl core::ops::function::FnOnce(reactive::handles::Memo<geometry::color::Color>) -> view::view::AnyView + 'static) -> Self
 pub trait widgets::kit::PathBarOptions: core::marker::Sized
+pub fn widgets::kit::PathBarOptions::on_segment_double_click(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize) + 'static) -> Self
 pub fn widgets::kit::PathBarOptions::on_segment_drag_over(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize, &mut view::event::Event<view::event::DragOverEvent>) + 'static) -> Self
 pub fn widgets::kit::PathBarOptions::on_segment_drop(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize, &mut view::event::Event<view::event::DropEvent>) + 'static) -> Self
 impl widgets::kit::PathBarOptions for view::element::Element<widgets::kit::PathBarKind>
+pub fn view::element::Element<widgets::kit::PathBarKind>::on_segment_double_click(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize) + 'static) -> Self
 pub fn view::element::Element<widgets::kit::PathBarKind>::on_segment_drag_over(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize, &mut view::event::Event<view::event::DragOverEvent>) + 'static) -> Self
 pub fn view::element::Element<widgets::kit::PathBarKind>::on_segment_drop(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize, &mut view::event::Event<view::event::DropEvent>) + 'static) -> Self
 pub trait widgets::kit::PopupMenuOptions: core::marker::Sized
@@ -684,11 +686,13 @@ pub fn view::element::Element<widgets::kit::PopupMenuKind>::start_open(self) -> 
 pub trait widgets::kit::SearchOptions: core::marker::Sized
 pub fn widgets::kit::SearchOptions::max_suggestions(self, usize) -> Self
 pub fn widgets::kit::SearchOptions::on_select(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize) + 'static) -> Self
+pub fn widgets::kit::SearchOptions::requires_pick(self, reactive::handles::Signal<bool>) -> Self
 pub fn widgets::kit::SearchOptions::suggestions(self, reactive::handles::Signal<alloc::vec::Vec<widgets::kit::Suggestion>>) -> Self
 pub fn widgets::kit::SearchOptions::widens_on_focus(self, f32, f32) -> Self
 impl widgets::kit::SearchOptions for view::element::Element<widgets::kit::SearchKind>
 pub fn view::element::Element<widgets::kit::SearchKind>::max_suggestions(self, usize) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::on_select(self, impl core::ops::function::FnMut(&mut view::cx::Cx, usize) + 'static) -> Self
+pub fn view::element::Element<widgets::kit::SearchKind>::requires_pick(self, reactive::handles::Signal<bool>) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::suggestions(self, reactive::handles::Signal<alloc::vec::Vec<widgets::kit::Suggestion>>) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::widens_on_focus(self, f32, f32) -> Self
 pub trait widgets::kit::SegmentedBarOptions: core::marker::Sized
@@ -721,6 +725,7 @@ impl widgets::kit::StatusOptions for view::element::Element<widgets::kit::Status
 pub fn view::element::Element<widgets::kit::StatusKind>::tone(self, widgets::kit::Tone) -> Self
 pub trait widgets::kit::TextInputOptions: view::styled::Styled
 pub fn widgets::kit::TextInputOptions::clear_button(self, widgets::kit::ClearButton) -> Self
+pub fn widgets::kit::TextInputOptions::completion(self, reactive::handles::Signal<alloc::string::String>) -> Self
 pub fn widgets::kit::TextInputOptions::configure_input(self, impl core::ops::function::FnOnce(&mut widgets::kit::TextInputKind)) -> Self
 pub fn widgets::kit::TextInputOptions::leading_icon(self, &'static str) -> Self
 pub fn widgets::kit::TextInputOptions::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -731,6 +736,7 @@ pub fn widgets::kit::TextInputOptions::stretch(self) -> Self
 pub fn widgets::kit::TextInputOptions::width(self, f32) -> Self
 impl widgets::kit::TextInputOptions for view::element::Element<widgets::kit::SearchKind>
 pub fn view::element::Element<widgets::kit::SearchKind>::clear_button(self, widgets::kit::ClearButton) -> Self
+pub fn view::element::Element<widgets::kit::SearchKind>::completion(self, reactive::handles::Signal<alloc::string::String>) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::configure_input(self, impl core::ops::function::FnOnce(&mut widgets::kit::TextInputKind)) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::leading_icon(self, &'static str) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self
@@ -741,6 +747,7 @@ pub fn view::element::Element<widgets::kit::SearchKind>::stretch(self) -> Self
 pub fn view::element::Element<widgets::kit::SearchKind>::width(self, f32) -> Self
 impl widgets::kit::TextInputOptions for view::element::Element<widgets::kit::TextInputKind>
 pub fn view::element::Element<widgets::kit::TextInputKind>::clear_button(self, widgets::kit::ClearButton) -> Self
+pub fn view::element::Element<widgets::kit::TextInputKind>::completion(self, reactive::handles::Signal<alloc::string::String>) -> Self
 pub fn view::element::Element<widgets::kit::TextInputKind>::configure_input(self, impl core::ops::function::FnOnce(&mut widgets::kit::TextInputKind)) -> Self
 pub fn view::element::Element<widgets::kit::TextInputKind>::leading_icon(self, &'static str) -> Self
 pub fn view::element::Element<widgets::kit::TextInputKind>::placeholder(self, impl core::convert::Into<alloc::string::String>) -> Self

@@ -110,6 +110,15 @@ pub(super) fn crumb(crumb: Crumb<'_>) -> Element<StackKind<impl view::ViewSeq>> 
                 |cx, select| select(cx, index),
             );
         })
+        .on_double_click(move |cx, _| {
+            let index = target.index(cx);
+            run(
+                cx,
+                handlers,
+                |all| &mut all.double_click,
+                |cx, double_click| double_click(cx, index),
+            );
+        })
         .on_drag_over(move |cx, event| {
             let index = target.index(cx);
             run(
