@@ -80,11 +80,11 @@ impl Kind for ButtonKind {
             StyleProp::FlexDirection(FlexDirection::Row),
             StyleProp::AlignItems(Align::Center),
             StyleProp::Justify(Justify::Center),
-            StyleProp::AlignSelf(if self.min_width.is_infinite() {
-                Align::Stretch
+            if self.min_width.is_infinite() {
+                StyleProp::AlignSelf(Align::Stretch)
             } else {
-                Align::Start
-            }),
+                StyleProp::FitCross
+            },
             StyleProp::Position(layouting::Position::Relative),
             StyleProp::Size(SizeProperty::Height, Dimension::Length(size.height())),
             StyleProp::Size(

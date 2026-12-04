@@ -359,3 +359,99 @@ fn fractional_results_are_not_rounded() {
     let width = engine.layout(children[0]).rect.size.width;
     assert!((width - 100.0 / 3.0).abs() < 1e-4, "width was {width}");
 }
+
+fn fit_child() -> LayoutStyle {
+    LayoutStyle {
+        height: Dimension::Length(20.0),
+        min_width: Dimension::Length(30.0),
+        fit_cross: true,
+        ..LayoutStyle::default()
+    }
+}
+
+#[test]
+fn a_fit_cross_child_keeps_its_content_width_in_a_plain_column() {
+    let mut engine = TaffyEngine::new();
+    let child = engine.create_node(&fit_child(), false);
+    let root = container(&mut engine, sized(200.0, 100.0), &[child]);
+    engine.compute_layout(root, Size::new(200.0, 100.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.size.width, 30.0);
+}
+
+#[test]
+fn a_fit_cross_child_follows_the_align_items_of_its_parent() {
+    let mut engine = TaffyEngine::new();
+    let child = engine.create_node(&fit_child(), false);
+    let root = container(
+        &mut engine,
+        LayoutStyle {
+            align_items: Some(Align::Stretch),
+            ..sized(200.0, 100.0)
+        },
+        &[child],
+    );
+    engine.compute_layout(root, Size::new(200.0, 100.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.size.width, 200.0);
+
+    engine.set_style(
+        root,
+        &LayoutStyle {
+            align_items: Some(Align::Center),
+            ..sized(200.0, 100.0)
+        },
+    );
+    engine.compute_layout(root, Size::new(200.0, 100.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.origin.x, 85.0);
+}
+
+#[test]
+fn a_fit_cross_child_in_a_row_follows_the_parent_instead_of_pinning_to_the_top() {
+    let mut engine = TaffyEngine::new();
+    let child = engine.create_node(&fit_child(), false);
+    let root = container(
+        &mut engine,
+        LayoutStyle {
+            flex_direction: FlexDirection::Row,
+            align_items: Some(Align::Center),
+            ..sized(200.0, 40.0)
+        },
+        &[child],
+    );
+    engine.compute_layout(root, Size::new(200.0, 40.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.origin.y, 10.0);
+}
+
+#[test]
+fn an_explicit_align_self_beats_fit_cross() {
+    let mut engine = TaffyEngine::new();
+    let child = engine.create_node(
+        &LayoutStyle {
+            align_self: Some(Align::Stretch),
+            ..fit_child()
+        },
+        false,
+    );
+    let root = container(&mut engine, sized(200.0, 100.0), &[child]);
+    engine.compute_layout(root, Size::new(200.0, 100.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.size.width, 200.0);
+}
+
+#[test]
+fn fit_cross_follows_the_parent_when_it_changes_direction_and_when_the_child_is_removed() {
+    let mut engine = TaffyEngine::new();
+    let child = engine.create_node(&fit_child(), false);
+    let root = container(&mut engine, sized(200.0, 100.0), &[child]);
+    engine.set_style(
+        root,
+        &LayoutStyle {
+            flex_direction: FlexDirection::Row,
+            align_items: Some(Align::End),
+            ..sized(200.0, 100.0)
+        },
+    );
+    engine.compute_layout(root, Size::new(200.0, 100.0), unmeasured);
+    assert_eq!(engine.layout(child).rect.origin.y, 80.0);
+    engine.set_children(root, &[]);
+    engine.remove_node(child);
+    assert_eq!(engine.node_count(), 1);
+}

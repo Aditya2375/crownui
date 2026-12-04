@@ -140,6 +140,10 @@ pub struct LayoutStyle {
     pub align_items: Option<Align>,
     /// Cross-axis alignment of this node inside its parent.
     pub align_self: Option<Align>,
+    /// Keep this node at its content size across the cross axis of a column parent, instead of
+    /// stretching it. It applies only when neither `align_self` nor the parent's `align_items`
+    /// is set; in a row the node follows the parent as usual.
+    pub fit_cross: bool,
     /// Main-axis distribution of children.
     pub justify_content: Option<Justify>,
     /// Growth factor.
@@ -180,6 +184,7 @@ impl Default for LayoutStyle {
             flex_wrap: false,
             align_items: None,
             align_self: None,
+            fit_cross: false,
             justify_content: None,
             flex_grow: 0.0,
             flex_shrink: 1.0,
