@@ -12,6 +12,7 @@ mod lazy_vstack;
 mod popover;
 mod scroll_options;
 mod scroll_view;
+mod scrollbar;
 mod spacer;
 mod stack;
 mod svg;
