@@ -7,6 +7,9 @@ Turns raw `input` events into gestures and keyboard focus moves. Names follow th
   and holds its `GestureOutput`s until the arena says it won. Built-ins: `ClickRecognizer`
   (click/dblclick/triple-click, any button), `LongPressRecognizer` (fires from `poll(now)`),
   `DragRecognizer` (slop, optional axis lock, release velocity) and `PinchRecognizer` (touchpad).
+- `OverscrollNavigation`: a two-finger horizontal touchpad swipe as back/forward, fed `WheelEvent`s
+  instead of pointer events. It locks the axis in the first 10 px, reports a resisted offset and
+  progress for drawing, and navigates or cancels when the fingers lift.
 - `GestureArena<K>`: one arena per `PointerId`. The first `Accept` wins, the last survivor of a
   closed arena wins, and `sweep` on pointer up hands an undecided arena to its first member.
 - `VelocityTracker`: least-squares velocity over the last 100 ms of samples, no allocation.

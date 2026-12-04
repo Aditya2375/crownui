@@ -36,6 +36,7 @@ mod slider;
 mod spinner;
 mod status;
 mod step_bar;
+mod swipe_navigation;
 mod tag_chip;
 mod text_input;
 mod theme;
@@ -109,6 +110,7 @@ pub use slider::{SliderKind, SliderOptions, slider};
 pub use spinner::{SpinnerKind, spinner};
 pub use status::{StatusKind, StatusOptions, status};
 pub use step_bar::{IntoStep, StepBarKind, step_bar};
+pub use swipe_navigation::{SwipeDirection, SwipeNavigationKind, swipe_navigation};
 pub use tag_chip::{TagChipKind, tag_chip};
 pub use text_input::{ClearButton, FieldShape, TextInputKind, TextInputOptions, text_input};
 pub use title_bar::{

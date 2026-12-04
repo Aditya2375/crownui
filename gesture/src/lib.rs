@@ -5,6 +5,7 @@ mod arena;
 mod defaults;
 mod focus;
 mod output;
+mod overscroll;
 mod recognizer;
 #[cfg(test)]
 mod test_support;
@@ -20,6 +21,12 @@ pub use defaults::{
 };
 pub use focus::{Direction, FocusChange, FocusManager};
 pub use output::GestureOutput;
+pub use overscroll::{
+    OVERSCROLL_AXIS_RATIO, OVERSCROLL_DEAD_END_FACTOR, OVERSCROLL_LOCK_DISTANCE,
+    OVERSCROLL_MAX_OFFSET, OVERSCROLL_RESISTANCE, OVERSCROLL_THRESHOLD, OverscrollChange,
+    OverscrollConfig, OverscrollDirection, OverscrollNavigation, OverscrollProgress,
+    OverscrollStep,
+};
 pub use recognizer::{
     ClickConfig, ClickRecognizer, DragAxis, DragConfig, DragRecognizer, LongPressConfig,
     LongPressRecognizer, PinchRecognizer, Recognizer,
