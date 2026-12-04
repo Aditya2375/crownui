@@ -55,6 +55,7 @@ pub enum ActionError {
 pub struct Ui {
     pub(crate) cx: Cx,
     pub(crate) dispatcher: Dispatcher,
+    pub(crate) momentum: crate::momentum::Momentum,
     pub(crate) drop_hover: DropHover,
     pub(crate) focus_manager: FocusManager<NodeId>,
     pub(crate) focused: Option<NodeId>,
@@ -94,6 +95,7 @@ impl Ui {
         cx.assign_semantic_ids();
         Self {
             cx,
+            momentum: crate::momentum::Momentum::default(),
             dispatcher: Dispatcher::default(),
             drop_hover: DropHover::default(),
             focus_manager: FocusManager::default(),
@@ -361,12 +363,13 @@ impl Ui {
 
     /// Whether a component asked for an animation frame (see [`Cx::request_animation_frame`]).
     pub fn wants_animation_frame(&self) -> bool {
-        !self.cx.animation_frames.is_empty()
+        !self.cx.animation_frames.is_empty() || self.momentum.is_flinging()
     }
 
     /// Runs the queued animation-frame callbacks for the frame at `now`.
     pub fn run_animation_frames(&mut self, now: Duration) {
         self.cx.run_animation_frames(now);
+        self.step_fling(now);
     }
 
     /// Whether the app asked to keep the system from idling (see [`Cx::set_idle_inhibited`]).

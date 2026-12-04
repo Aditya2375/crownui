@@ -1,6 +1,7 @@
 use crowntest::{Role, TestApp, role, text as text_query};
 use geometry::{Point, Vector};
-use input::{Modifiers, WheelDelta, WheelEvent};
+use input::{AxisSource, Modifiers, WheelDelta, WheelEvent};
+use std::time::Duration;
 use view::{Listeners, Semantic, Styled, bind, component};
 use widgets::{
     kit::{SliderOptions, Theme, provide_theme, slider},
@@ -143,6 +144,9 @@ fn the_wheel_nudges_the_value_by_notches_and_touchpad_pixels() {
                 delta,
                 position: Point::new(200.0, 39.0),
                 modifiers: Modifiers::NONE,
+                source: AxisSource::Wheel,
+                stop: false,
+                timestamp: Duration::ZERO,
             }))
             .unwrap();
     };

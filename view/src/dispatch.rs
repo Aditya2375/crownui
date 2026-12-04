@@ -1,13 +1,13 @@
 use std::{collections::HashMap, time::Duration};
 
-use geometry::{Point, Vector};
+use geometry::{Point, Size, Vector};
 use gesture::{
     ArenaDecision, ClickConfig, ClickRecognizer, DragConfig, DragRecognizer, GestureArena,
     GestureOutput, LongPressConfig, LongPressRecognizer, PinchRecognizer, Recognizer, Vote,
 };
 use input::{
-    Key, KeyboardEvent, Modifiers, NamedKey, PointerButton, PointerEvent, PointerId,
-    RelativeMotionEvent, TextInputEvent, TouchpadGesture, WheelEvent,
+    AxisSource, Key, KeyboardEvent, Modifiers, NamedKey, PointerButton, PointerEvent, PointerId,
+    RelativeMotionEvent, TextInputEvent, TouchpadGesture, WheelDelta, WheelEvent,
 };
 use layouting::Overflow;
 use smallvec::SmallVec;
@@ -20,7 +20,9 @@ use crate::{
     ui::Ui,
 };
 
-const WHEEL_LINE_HEIGHT: f32 = 40.0;
+/// A wheel notch scrolls this power of the viewport's extent, so it covers a useful share of a
+/// small view and still not a whole page of a large one.
+const WHEEL_STEP_EXPONENT: f32 = 2.0 / 3.0;
 
 /// Which recognizer of a node an arena member is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -372,6 +374,7 @@ impl Ui {
     }
 
     pub(crate) fn pointer_down(&mut self, event: &PointerEvent) {
+        self.momentum.cancel();
         self.dispatcher.last_pointer = event.position;
         self.dispatcher.modifiers = event.modifiers;
         let path = self.hit_test(event.position);
@@ -573,22 +576,69 @@ impl Ui {
         if dom_event.is_default_prevented() {
             return;
         }
-        let delta = event.delta.to_pixels(WHEEL_LINE_HEIGHT);
-        self.scroll_nearest(&path, delta, synthetic);
+        if event.source == AxisSource::Finger {
+            self.momentum.stop_fling();
+        } else {
+            self.momentum.cancel();
+        }
+        let container = self.scroll_container(&path);
+        let delta = match (event.delta, container) {
+            (WheelDelta::Pixels(pixels), _) => pixels,
+            (WheelDelta::Lines(lines), Some(node)) => {
+                let viewport = self
+                    .cx
+                    .tree
+                    .get(node)
+                    .map_or(Size::ZERO, |element| element.geometry.rect.size);
+                Vector::new(
+                    lines.x * viewport.width.max(0.0).powf(WHEEL_STEP_EXPONENT),
+                    lines.y * viewport.height.max(0.0).powf(WHEEL_STEP_EXPONENT),
+                )
+            }
+            (WheelDelta::Lines(_), None) => return,
+        };
+        let Some(node) = container else {
+            return;
+        };
+        if event.source == AxisSource::Finger {
+            if event.stop {
+                self.momentum.release(node, event.timestamp);
+                return;
+            }
+            self.momentum.track(event.timestamp, delta);
+        }
+        self.scroll_container_by(node, delta, synthetic);
     }
 
-    pub(crate) fn scroll_nearest(&mut self, path: &[NodeId], delta: Vector, synthetic: bool) {
-        let container = path.iter().copied().find(|node| {
+    /// Moves a fling on by the frame at `now`.
+    pub(crate) fn step_fling(&mut self, now: Duration) {
+        let Some((node, delta)) = self.momentum.step(now) else {
+            return;
+        };
+        if !self.scroll_container_by(node, delta, false) {
+            self.momentum.stop_fling();
+        }
+    }
+
+    fn scroll_container(&self, path: &[NodeId]) -> Option<NodeId> {
+        path.iter().copied().find(|node| {
             self.cx
                 .tree
                 .get(*node)
                 .is_some_and(|element| element.style.layout.overflow == Overflow::Scroll)
-        });
-        let Some(node) = container else {
-            return;
-        };
+        })
+    }
+
+    pub(crate) fn scroll_nearest(&mut self, path: &[NodeId], delta: Vector, synthetic: bool) {
+        if let Some(node) = self.scroll_container(path) {
+            self.scroll_container_by(node, delta, synthetic);
+        }
+    }
+
+    /// Scrolls `node` by `delta`, clamped to its content; whether it moved.
+    fn scroll_container_by(&mut self, node: NodeId, delta: Vector, synthetic: bool) -> bool {
         let Some(element) = self.cx.tree.get(node) else {
-            return;
+            return false;
         };
         let geometry = element.geometry;
         let max = Vector::new(
@@ -601,11 +651,12 @@ impl Ui {
             (current.y + delta.y).clamp(0.0, max.y),
         );
         if next == current {
-            return;
+            return false;
         }
         self.cx.apply_style(node, &StyleProp::ContentOffset(next));
         let mut scroll = Dispatchable::Scroll(Event::new(ScrollEvent { offset: next }, synthetic));
         self.bubble(node, &mut scroll);
+        true
     }
 
     pub(crate) fn key_down(&mut self, event: &KeyboardEvent, synthetic: bool) {
