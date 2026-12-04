@@ -2,7 +2,7 @@ use reactive::{Memo, Signal};
 use semantics::Role;
 use view::{Cx, Edges, Element, Kind, NodeId, Semantic, StyleProp, Styled, bind};
 
-use super::{hover::AnchorFrame, metrics::*};
+use super::{attach::TooltipSide, hover::AnchorFrame, metrics::*};
 use crate::{
     kit::{INTER_FAMILY, use_theme},
     text::text,
@@ -13,6 +13,7 @@ use crate::{
 pub struct TooltipBubbleKind {
     label: Memo<String>,
     frame: Signal<AnchorFrame>,
+    side: TooltipSide,
 }
 
 impl Kind for TooltipBubbleKind {
@@ -22,12 +23,15 @@ impl Kind for TooltipBubbleKind {
         let theme = use_theme(cx);
         let label = self.label;
         let frame = self.frame;
+        let side = self.side;
         cx.set_role(node, Role::Tooltip);
         let size = cx.observe_size(node);
-        cx.bind_style(node, move |runtime| {
-            let left = frame.get(runtime).label_left(size.get(runtime).width);
-            StyleProp::Margin(Edges::Left, left)
-        });
+        if side == TooltipSide::Below {
+            cx.bind_style(node, move |runtime| {
+                let left = frame.get(runtime).label_left(size.get(runtime).width);
+                StyleProp::Margin(Edges::Left, left)
+            });
+        }
         let plate = glass_surface(cx, node, theme, RADIUS);
         bind_themed_style(cx, node, theme, |theme| {
             StyleProp::TextColor(theme.menu.text)
@@ -40,9 +44,19 @@ pub(super) fn tooltip_bubble(
     label: Memo<String>,
     frame: Signal<AnchorFrame>,
     flipped: bool,
+    side: TooltipSide,
 ) -> Element<TooltipBubbleKind> {
-    let slide = if flipped { 4.0 } else { -4.0 };
-    Element::new(TooltipBubbleKind { label, frame })
+    let slide = match (side, flipped) {
+        (TooltipSide::Right, _) => 0.0,
+        (_, true) => 4.0,
+        (_, false) => -4.0,
+    };
+    let origin_y = match (side, flipped) {
+        (TooltipSide::Right, _) => 0.5,
+        (_, true) => 1.0,
+        (_, false) => 0.0,
+    };
+    Element::new(TooltipBubbleKind { label, frame, side })
         .label(bind(move |runtime| label.get(runtime)))
         .shrink(0.0)
         .max_w(MAX_WIDTH)
@@ -54,7 +68,7 @@ pub(super) fn tooltip_bubble(
         .leading(LINE_HEIGHT)
         .font_family(INTER_FAMILY)
         .pointer_events_none()
-        .origin(0.5, if flipped { 1.0 } else { 0.0 })
+        .origin(if side == TooltipSide::Right { 0.0 } else { 0.5 }, origin_y)
         .enter(|style| style.opacity(0.0).scale(APPEAR_SCALE).translate_y(slide))
         .exit(|style| style.opacity(0.0).scale(APPEAR_SCALE))
         .transition(spring::crisp())

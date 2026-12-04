@@ -1,8 +1,9 @@
 use graphics::FontWeight;
-use layouting::{Align, Dimension, FlexDirection, Position};
-use view::{AnyView, Cx, Edges, Kind, NodeId, Prop, SizeProperty, StyleProp, Styled};
+use layouting::{Align, Dimension, Display, FlexDirection, Overflow, Position};
+use view::{AnyView, Cx, Edges, Kind, NodeId, Prop, SizeProperty, StyleProp, Styled, bind};
 
 use super::{
+    super::{compact::use_sidebar_compact, menu::COMPACT_ROW_WIDTH},
     layers::{fixed_icon, hover_wash, leading_icon, selected_pill},
     variant::{
         HORIZONTAL_PADDING, ICON_GAP, LEADING_STROKE, SidebarItemVariant, TRAILING_GAP,
@@ -10,10 +11,14 @@ use super::{
     },
 };
 use crate::{
-    kit::{INTER_FAMILY, use_theme},
+    kit::{
+        INTER_FAMILY,
+        tooltip::{TooltipOptions, TooltipSide, attach},
+        use_theme,
+    },
     stack::hstack,
     text::text,
-    util::{interaction::Interaction, themed::themed},
+    util::{interaction::Interaction, shared_prop::shared_prop, spring, themed::themed},
 };
 
 /// The kind behind [`sidebar_item`](super::sidebar_item) and its siblings.
@@ -35,6 +40,8 @@ impl Kind for SidebarItemKind {
         let disabled = cx.observe_disabled(node);
         let interaction = Interaction::track(cx, node);
         let variant = self.variant;
+        let compact = use_sidebar_compact(cx);
+        let label = shared_prop(cx, self.label);
         let selected = match self.selected {
             Prop::Static(value) => cx.memo(move |_| value),
             Prop::Dynamic(mut compute) => cx.memo(move |runtime| compute(runtime)),
@@ -61,6 +68,41 @@ impl Kind for SidebarItemKind {
                 StyleProp::TextColor(variant.text_color(&theme.sidebar, chosen))
             })
         });
+        // Compact mode keeps only the icon: the row narrows to an icon pill, the icon stays
+        // centered in it, and the rest is clipped away and faded.
+        let (leading, icon_size) = (variant.leading_padding(), variant.icon_size());
+        cx.bind_style(node, move |runtime| {
+            let inset = if compact.get(runtime) {
+                (COMPACT_ROW_WIDTH - icon_size) / 2.0
+            } else {
+                leading
+            };
+            StyleProp::Padding(Edges::Left, inset)
+        });
+        cx.bind_style(node, move |runtime| {
+            let inset = if compact.get(runtime) {
+                0.0
+            } else {
+                HORIZONTAL_PADDING
+            };
+            StyleProp::Padding(Edges::Right, inset)
+        });
+        cx.bind_style(node, move |runtime| {
+            StyleProp::Overflow(if compact.get(runtime) {
+                Overflow::Clip
+            } else {
+                Overflow::Visible
+            })
+        });
+        if variant == SidebarItemVariant::Subitem {
+            cx.bind_style(node, move |runtime| {
+                StyleProp::Display(if compact.get(runtime) {
+                    Display::None
+                } else {
+                    Display::Flex
+                })
+            });
+        }
         if variant.has_pill() {
             cx.bind_checked(node, move |runtime| selected.get(runtime));
         }
@@ -84,14 +126,21 @@ impl Kind for SidebarItemKind {
             });
         }
         let label_gap = if self.icon.is_some() { ICON_GAP } else { 0.0 };
+        // The label keeps its natural width while compact, clipped by the row, so the text does
+        // not reflow while the column narrows.
+        let shown = move |runtime: &mut reactive::Runtime| {
+            if compact.get(runtime) { 0.0 } else { 1.0 }
+        };
         layers.push(
             cx.build(
-                text(self.label)
+                text(bind(move |runtime| label.get(runtime)))
                     .truncate()
                     .grow(1.0)
-                    .shrink(1.0)
+                    .shrink(bind(shown))
                     .min_w(0.0)
-                    .ml(label_gap),
+                    .ml(label_gap)
+                    .opacity(bind(shown))
+                    .transition(spring::smooth()),
             ),
         );
         if self.trailing_text.is_some() || self.trailing.is_some() {
@@ -106,18 +155,35 @@ impl Kind for SidebarItemKind {
                         .items_center()
                         .gap(TRAILING_GAP)
                         .shrink(0.0)
-                        .ml(TRAILING_GAP),
+                        .ml(TRAILING_GAP)
+                        .opacity(bind(shown))
+                        .transition(spring::smooth()),
                 ),
             );
         }
         if let Some(body) = self.trailing_icon {
-            layers.push(cx.build(fixed_icon(
-                theme,
-                body,
-                TRAILING_SIZE,
-                TRAILING_STROKE,
-                |theme| theme.sidebar.icon,
-            )));
+            layers.push(
+                cx.build(
+                    fixed_icon(theme, body, TRAILING_SIZE, TRAILING_STROKE, |theme| {
+                        theme.sidebar.icon
+                    })
+                    .opacity(bind(shown))
+                    .transition(spring::smooth()),
+                ),
+            );
+        }
+        if variant != SidebarItemVariant::Subitem {
+            layers.push(attach(
+                cx,
+                node,
+                label,
+                TooltipOptions {
+                    side: TooltipSide::Right,
+                    enabled: Some(compact),
+                    on_keyboard_focus: true,
+                    start_visible: false,
+                },
+            ));
         }
         cx.adopt_children(node, layers);
     }

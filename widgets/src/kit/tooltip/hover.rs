@@ -82,7 +82,8 @@ impl HoverReveal {
         });
     }
 
-    fn reveal(self, cx: &mut Cx) {
+    /// Shows the tooltip now.
+    pub(super) fn reveal(self, cx: &mut Cx) {
         let tree = cx.tree();
         let window = tree
             .root()

@@ -132,6 +132,10 @@ impl ElementTree {
             let Some(element) = self.get(current) else {
                 continue;
             };
+            // A tooltip describes its anchor; its text is not part of the anchor's name.
+            if current != id && element.semantics.role.unwrap_or(element.role) == Role::Tooltip {
+                continue;
+            }
             if let NodeContent::Text(text) = &element.content {
                 parts.push(text.text.clone());
             }

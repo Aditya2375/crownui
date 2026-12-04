@@ -2,7 +2,7 @@ use view::{Listeners, Styled, bind, component};
 
 use crate::{
     kit::{
-        icons,
+        SidebarItemOptions, SidebarOptions, button, icons,
         preview::{Preview, stage},
         sidebar, sidebar_brand, sidebar_column, sidebar_group, sidebar_item, sidebar_search,
         sidebar_section, sidebar_separator, sidebar_subitem, sidebar_with_header,
@@ -71,6 +71,31 @@ fn search_preview() -> view::AnyView {
     }))
 }
 
+/// The compact sidebar with a button that toggles it, shown collapsed.
+fn compact_preview() -> view::AnyView {
+    stage(component(|cx| {
+        let compact = cx.signal(true);
+        sidebar(
+            (
+                sidebar_brand("Acme", icons::HOUSE),
+                sidebar_section(
+                    "Personal",
+                    (
+                        sidebar_item("Inbox", icons::INBOX, true).trailing_text("3"),
+                        sidebar_item("Tasks", icons::CIRCLE_DOT, false),
+                    ),
+                ),
+                sidebar_separator(),
+                sidebar_item("Settings", icons::SETTINGS, false),
+            ),
+            button("Toggle sidebar").on_click(move |cx, _| compact.update(cx, |on| *on = !*on)),
+        )
+        .compact(bind(move |runtime| compact.get(runtime)))
+        .w(WIDTH)
+        .h(HEIGHT)
+    }))
+}
+
 pub(super) fn previews() -> Vec<Preview> {
     vec![
         Preview {
@@ -84,6 +109,10 @@ pub(super) fn previews() -> Vec<Preview> {
         Preview {
             name: "sidebar_search",
             build: search_preview,
+        },
+        Preview {
+            name: "sidebar_compact",
+            build: compact_preview,
         },
     ]
 }

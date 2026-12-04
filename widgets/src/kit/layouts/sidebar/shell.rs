@@ -1,7 +1,8 @@
-use view::{Cx, Element, Kind, NodeId, StyleProp, Styled, ViewSeq};
+use view::{Cx, Element, IntoProp, Kind, NodeId, Prop, StyleProp, Styled, ViewSeq};
 
 use super::{
     card::{SidebarCardKind, content_card},
+    compact::provide_compact,
     menu::{SidebarMenuKind, menu_column},
 };
 use crate::{
@@ -20,6 +21,7 @@ type Shell<Menus, Body> = Element<SidebarShellKind<(Element<SidebarMenuKind<Menu
 /// around the card.
 pub struct SidebarShellKind<Children> {
     children: Children,
+    compact: Prop<bool>,
 }
 
 impl<Children: ViewSeq> Kind for SidebarShellKind<Children> {
@@ -35,6 +37,7 @@ impl<Children: ViewSeq> Kind for SidebarShellKind<Children> {
         cx.bind_style(node, move |runtime| {
             StyleProp::Background(Some(tint(runtime)))
         });
+        provide_compact(cx, self.compact);
         cx.set_children(node, self.children);
     }
 }
@@ -42,11 +45,29 @@ impl<Children: ViewSeq> Kind for SidebarShellKind<Children> {
 fn shell<Menus: ViewSeq, Body: ViewSeq>(menus: Menus, body: Body) -> Shell<Menus, Body> {
     Element::new(SidebarShellKind {
         children: (menu_column(menus), body),
+        compact: Prop::Static(false),
     })
     .w_full()
     .h_full()
     .p(LAYOUT_PADDING)
     .transition(spring::smooth())
+}
+
+/// Options of the sidebar layouts, chained before their modifiers.
+pub trait SidebarOptions: Sized {
+    /// Collapses the menu column to its icons while `compact` holds: the column springs to a
+    /// narrow width, labels fade out, each row shows its label as a tooltip, and the content card
+    /// grows into the freed space. Rows read the state through the shell, so the app does not
+    /// change them; content of its own can follow it with [`use_sidebar_compact`].
+    ///
+    /// [`use_sidebar_compact`]: super::use_sidebar_compact
+    fn compact(self, compact: impl IntoProp<bool>) -> Self;
+}
+
+impl<Children: ViewSeq> SidebarOptions for Element<SidebarShellKind<Children>> {
+    fn compact(self, compact: impl IntoProp<bool>) -> Self {
+        self.configure(|kind| kind.compact = compact.into_prop())
+    }
 }
 
 type HeaderBody<Header, Content> = Element<
