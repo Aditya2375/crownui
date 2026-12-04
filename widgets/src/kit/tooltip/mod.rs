@@ -1,8 +1,10 @@
+mod attach;
 mod bubble;
 mod hover;
 mod kind;
 mod metrics;
 
+pub(crate) use attach::{TooltipOptions, TooltipSide, attach};
 pub use bubble::TooltipBubbleKind;
 pub use kind::TooltipKind;
 
