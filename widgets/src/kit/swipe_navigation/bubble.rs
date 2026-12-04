@@ -1,6 +1,7 @@
 use geometry::{Color, Size, WHITE};
 use reactive::Signal;
-use view::{Element, Styled, bind};
+use semantics::Role;
+use view::{Element, Semantic, Styled, bind};
 
 use super::state::{Shown, SwipeDirection};
 use crate::{
@@ -38,6 +39,9 @@ fn arrow(
 ) -> Element<SvgKind> {
     tinted_icon(body, 2.0, bind(icon_color(theme, shown)))
         .size(ICON_SIZE)
+        // Decoration: the swipe has no accessible name of its own, so the icons stay out of the
+        // semantics tree.
+        .role(Role::Group)
         .absolute()
         .top(ICON_INSET)
         .left(ICON_INSET)

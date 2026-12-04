@@ -93,6 +93,10 @@ impl<V: View, F: Fn(&mut Cx, SwipeDirection) + Copy + 'static> Kind for SwipeNav
         let theme = use_theme(cx);
         cx.set_default_style(node, StyleProp::Grow(1.0));
         cx.set_default_style(node, StyleProp::Shrink(1.0));
+        cx.set_default_style(
+            node,
+            StyleProp::FlexDirection(layouting::FlexDirection::Column),
+        );
         let container = cx.observe_size(node);
         let shown = cx.signal(Shown::HIDDEN);
         let swipe = Swipe {
@@ -113,7 +117,7 @@ impl<V: View, F: Fn(&mut Cx, SwipeDirection) + Copy + 'static> Kind for SwipeNav
                 }
             })),
         );
-        let content = vstack(self.content).grow(1.0).min_h(0.0).min_w(0.0);
+        let content = vstack(self.content).w_full().flex_1().min_h(0.0).min_w(0.0);
         cx.set_children(node, (content, bubble(theme, shown, container)));
     }
 }

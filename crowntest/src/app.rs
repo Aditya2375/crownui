@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use geometry::{Point, Size, Vector};
 use graphics::{CreateRenderer, GraphicsBackend, GraphicsError, RecordingBackend};
-use input::{Keybind, Modifiers, PointerButton, PointerEvent};
+use input::{AxisSource, Keybind, Modifiers, PointerButton, PointerEvent, WheelDelta, WheelEvent};
 use runtime::InlineApp;
 use semantics::{Query, SemanticId, SemanticNode, UiAction};
 use taffy_layout::TaffyEngine;
@@ -140,6 +140,34 @@ impl<G: GraphicsBackend> TestApp<G> {
     pub fn double_click(&mut self, query: Query) -> &mut Self {
         let id = self.find(query).id;
         self.act(id, UiAction::DoubleClick)
+    }
+
+    /// Two fingers scrolling on a touchpad at `at`: `steps` events of `step` each, 10 ms apart. The
+    /// fingers stay down; end the gesture with [`TestApp::finger_lift`].
+    pub fn finger_scroll(&mut self, at: Point, step: Vector, steps: u32) -> &mut Self {
+        for tick in 0..steps {
+            self.deliver(WindowEvent::Wheel(WheelEvent {
+                delta: WheelDelta::Pixels(step),
+                position: at,
+                modifiers: Modifiers::NONE,
+                source: AxisSource::Finger,
+                stop: false,
+                timestamp: Duration::from_millis(u64::from(tick) * 10),
+            }));
+        }
+        self
+    }
+
+    /// The fingers of a [`TestApp::finger_scroll`] leave the touchpad at `at`.
+    pub fn finger_lift(&mut self, at: Point) -> &mut Self {
+        self.deliver(WindowEvent::Wheel(WheelEvent {
+            delta: WheelDelta::Pixels(Vector::ZERO),
+            position: at,
+            modifiers: Modifiers::NONE,
+            source: AxisSource::Finger,
+            stop: true,
+            timestamp: Duration::from_secs(1),
+        }))
     }
 
     /// Hovers the matching node.
