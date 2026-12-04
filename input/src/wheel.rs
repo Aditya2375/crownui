@@ -1,6 +1,8 @@
+use std::time::Duration;
+
 use geometry::{Point, Vector};
 
-use crate::Modifiers;
+use crate::{AxisSource, Modifiers};
 
 /// Scroll amount; positive `y` scrolls content down, positive `x` right.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -22,6 +24,12 @@ pub struct WheelEvent {
     pub position: Point,
     /// Modifiers held at the time.
     pub modifiers: Modifiers,
+    /// What produced the scroll.
+    pub source: AxisSource,
+    /// The scroll ended, e.g. the fingers left the touchpad. Such an event has a zero `delta`.
+    pub stop: bool,
+    /// Monotonic time of the event; only differences between events mean anything.
+    pub timestamp: Duration,
 }
 
 impl WheelDelta {

@@ -4,6 +4,7 @@ pub(crate) mod keymap;
 mod pointer;
 mod pointer_gestures;
 mod touch;
+mod wheel;
 
 pub(crate) use touch::TouchPoint;
 
@@ -31,6 +32,8 @@ pub(crate) struct SeatDevices {
     pub(crate) pointer: Option<ThemedPointer>,
     touch: Option<WlTouch>,
     pub(crate) pointer_focus: Option<WindowId>,
+    /// What the compositor last said produced a scroll; it announces this ahead of the axis events.
+    axis_source: input::AxisSource,
     gestures: Option<SeatGestures>,
     pub(crate) text_input: Option<SeatTextInput>,
     pub(crate) data_device: Option<DataDevice>,
@@ -49,6 +52,7 @@ impl WaylandPlatform {
                     pointer: None,
                     touch: None,
                     pointer_focus: None,
+                    axis_source: input::AxisSource::Wheel,
                     gestures: None,
                     text_input: self
                         .standard

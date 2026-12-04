@@ -1,7 +1,8 @@
 use anyhow::Result;
 use geometry::{Point, Size, Vector};
-use input::{Modifiers, PointerEvent, WheelDelta, WheelEvent};
+use input::{AxisSource, Modifiers, PointerEvent, WheelDelta, WheelEvent};
 use runtime::RenderStats;
+use std::time::Duration;
 use view::UiCounters;
 use windowing::WindowEvent;
 
@@ -70,6 +71,9 @@ impl Scenario {
                     delta: WheelDelta::Pixels(Vector::new(0.0, step)),
                     position: center(fixture.viewport),
                     modifiers: Modifiers::NONE,
+                    source: AxisSource::Continuous,
+                    stop: false,
+                    timestamp: Duration::ZERO,
                 }))?
             }
             Self::TextChange => {
