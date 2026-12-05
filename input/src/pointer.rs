@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use geometry::Point;
+use geometry::{Point, Vector};
 
 use crate::Modifiers;
 
@@ -74,4 +74,15 @@ impl PointerEvent {
             timestamp: Duration::ZERO,
         }
     }
+}
+
+/// Pointer motion relative to its previous position, whether or not the pointer moved on
+/// screen: an extension the DOM lacks, from the compositor's relative-pointer protocol.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+pub struct RelativeMotionEvent {
+    /// Motion in logical pixels, with acceleration applied.
+    pub delta: Vector,
+    /// Motion in device units, unaccelerated.
+    pub delta_unaccelerated: Vector,
 }

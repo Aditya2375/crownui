@@ -1,4 +1,4 @@
-use input::{KeyboardEvent, Modifiers, PointerEvent, TextInputEvent, TouchpadGesture, WheelEvent};
+use input::{KeyboardEvent, Modifiers, PointerEvent, RelativeMotionEvent, TextInputEvent, TouchpadGesture, WheelEvent};
 
 use crate::dpi::{PhysicalSize, ScaleFactor};
 
@@ -34,6 +34,9 @@ pub enum WindowEvent {
     PointerUp(PointerEvent),
     /// A pointer moved.
     PointerMove(PointerEvent),
+    /// The pointer moved relative to itself, on seats whose compositor offers
+    /// relative-pointer; for gestures against a screen edge or in a grabbed pointer.
+    RelativeMotion(RelativeMotionEvent),
     /// A pointer entered the window.
     PointerEnter(PointerEvent),
     /// A pointer left the window.
