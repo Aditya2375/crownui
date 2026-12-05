@@ -69,7 +69,19 @@ impl DragIconSurface {
 
     /// Attaches the pixels; call it after `start_drag` gave the surface its role.
     pub(crate) fn present(&self) {
-        let (offset_x, offset_y) = (-self.hotspot.0, -self.hotspot.1);
+        // wl_surface.offset speaks surface-local coordinates. With a viewport
+        // and no buffer scale those are buffer pixels, so the logical hotspot
+        // is scaled up; with a buffer scale they are logical already.
+        let (offset_x, offset_y) = if self.viewport.is_some() {
+            let scale_x = self.pixel_size.0 as f64 / self.logical_size.0.max(1) as f64;
+            let scale_y = self.pixel_size.1 as f64 / self.logical_size.1.max(1) as f64;
+            (
+                -(self.hotspot.0 as f64 * scale_x).round() as i32,
+                -(self.hotspot.1 as f64 * scale_y).round() as i32,
+            )
+        } else {
+            (-self.hotspot.0, -self.hotspot.1)
+        };
         let buffer = Some(self.buffer.wl_buffer());
         if self.surface.version() >= OFFSET_SINCE {
             self.surface.attach(buffer, 0, 0);
