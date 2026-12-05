@@ -1,4 +1,4 @@
-use input::{KeyboardEvent, PointerEvent, TextInputEvent, WheelEvent};
+use input::{KeyboardEvent, PointerEvent, RelativeMotionEvent, TextInputEvent, WheelEvent};
 
 use crate::{
     Cx,
@@ -24,6 +24,7 @@ pub enum Listener {
     PointerEnter(Handler<PointerEvent>),
     PointerLeave(Handler<PointerEvent>),
     PointerCancel(Handler<PointerEvent>),
+    RelativeMotion(Handler<RelativeMotionEvent>),
     Wheel(Handler<WheelEvent>),
     Scroll(Handler<ScrollEvent>),
     KeyDown(Handler<KeyboardEvent>),
@@ -57,6 +58,7 @@ pub enum ListenerKind {
     PointerEnter,
     PointerLeave,
     PointerCancel,
+    RelativeMotion,
     Wheel,
     Scroll,
     KeyDown,
@@ -84,6 +86,7 @@ impl Listener {
             Self::DoubleClick(_) => ListenerKind::DoubleClick,
             Self::ContextMenu(_) => ListenerKind::ContextMenu,
             Self::LongPress(_) => ListenerKind::LongPress,
+            Self::RelativeMotion(_) => ListenerKind::RelativeMotion,
             Self::PointerDown(_) => ListenerKind::PointerDown,
             Self::PointerUp(_) => ListenerKind::PointerUp,
             Self::PointerMove(_) => ListenerKind::PointerMove,
@@ -116,6 +119,7 @@ pub(crate) enum Dispatchable {
     Click(ListenerKind, Event<ClickEvent>),
     LongPress(Event<LongPressEvent>),
     Pointer(ListenerKind, Event<PointerEvent>),
+    RelativeMotion(Event<RelativeMotionEvent>),
     Wheel(Event<WheelEvent>),
     Scroll(Event<ScrollEvent>),
     Key(ListenerKind, Event<KeyboardEvent>),
@@ -139,6 +143,7 @@ impl Dispatchable {
             | Self::Focus(kind, _)
             | Self::Drag(kind, _) => *kind,
             Self::LongPress(_) => ListenerKind::LongPress,
+            Self::RelativeMotion(_) => ListenerKind::RelativeMotion,
             Self::Wheel(_) => ListenerKind::Wheel,
             Self::Scroll(_) => ListenerKind::Scroll,
             Self::Pinch(_) => ListenerKind::Pinch,
@@ -153,6 +158,7 @@ impl Dispatchable {
         match self {
             Self::Click(_, event) => event.is_propagation_stopped(),
             Self::LongPress(event) => event.is_propagation_stopped(),
+            Self::RelativeMotion(event) => event.is_propagation_stopped(),
             Self::Pointer(_, event) => event.is_propagation_stopped(),
             Self::Wheel(event) => event.is_propagation_stopped(),
             Self::Scroll(event) => event.is_propagation_stopped(),
@@ -172,6 +178,7 @@ impl Dispatchable {
         match self {
             Self::Click(_, event) => event.is_default_prevented(),
             Self::LongPress(event) => event.is_default_prevented(),
+            Self::RelativeMotion(event) => event.is_default_prevented(),
             Self::Pointer(_, event) => event.is_default_prevented(),
             Self::Wheel(event) => event.is_default_prevented(),
             Self::Scroll(event) => event.is_default_prevented(),
@@ -196,6 +203,7 @@ impl Dispatchable {
                 handler(cx, event)
             }
             (Self::LongPress(event), Listener::LongPress(handler)) => handler(cx, event),
+            (Self::RelativeMotion(event), Listener::RelativeMotion(handler)) => handler(cx, event),
             (Self::Pointer(ListenerKind::PointerDown, event), Listener::PointerDown(handler))
             | (Self::Pointer(ListenerKind::PointerUp, event), Listener::PointerUp(handler))
             | (Self::Pointer(ListenerKind::PointerMove, event), Listener::PointerMove(handler))
