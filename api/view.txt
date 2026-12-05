@@ -64,6 +64,7 @@ pub view::Listener::PointerEnter(view::Handler<input::pointer::PointerEvent>)
 pub view::Listener::PointerLeave(view::Handler<input::pointer::PointerEvent>)
 pub view::Listener::PointerMove(view::Handler<input::pointer::PointerEvent>)
 pub view::Listener::PointerUp(view::Handler<input::pointer::PointerEvent>)
+pub view::Listener::RelativeMotion(view::Handler<input::pointer::RelativeMotionEvent>)
 pub view::Listener::Scroll(view::Handler<view::ScrollEvent>)
 pub view::Listener::Submit(view::Handler<view::InputEvent>)
 pub view::Listener::TextInput(view::Handler<input::text_input::TextInputEvent>)
@@ -94,6 +95,7 @@ pub view::ListenerKind::PointerEnter
 pub view::ListenerKind::PointerLeave
 pub view::ListenerKind::PointerMove
 pub view::ListenerKind::PointerUp
+pub view::ListenerKind::RelativeMotion
 pub view::ListenerKind::Scroll
 pub view::ListenerKind::Submit
 pub view::ListenerKind::TextInput
@@ -955,6 +957,7 @@ pub fn view::Listeners::on_pointer_enter(self, impl core::ops::function::FnMut(&
 pub fn view::Listeners::on_pointer_leave(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
 pub fn view::Listeners::on_pointer_move(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
 pub fn view::Listeners::on_pointer_up(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
+pub fn view::Listeners::on_relative_motion(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::RelativeMotionEvent>) + 'static) -> Self
 pub fn view::Listeners::on_scroll(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<view::ScrollEvent>) + 'static) -> Self
 pub fn view::Listeners::on_submit(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<view::InputEvent>) + 'static) -> Self
 pub fn view::Listeners::on_text_input(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::text_input::TextInputEvent>) + 'static) -> Self
@@ -984,6 +987,7 @@ pub fn T::on_pointer_enter(self, impl core::ops::function::FnMut(&mut view::Cx, 
 pub fn T::on_pointer_leave(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
 pub fn T::on_pointer_move(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
 pub fn T::on_pointer_up(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::PointerEvent>) + 'static) -> Self
+pub fn T::on_relative_motion(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::pointer::RelativeMotionEvent>) + 'static) -> Self
 pub fn T::on_scroll(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<view::ScrollEvent>) + 'static) -> Self
 pub fn T::on_submit(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<view::InputEvent>) + 'static) -> Self
 pub fn T::on_text_input(self, impl core::ops::function::FnMut(&mut view::Cx, &mut view::Event<input::text_input::TextInputEvent>) + 'static) -> Self

@@ -31,6 +31,12 @@ impl SeatRelativePointer {
     }
 }
 
+impl Drop for SeatRelativePointer {
+    fn drop(&mut self) {
+        self.pointer.destroy();
+    }
+}
+
 /// User data of the relative-pointer object; the owning seat is found by comparing proxies.
 pub(crate) struct RelativeData;
 
