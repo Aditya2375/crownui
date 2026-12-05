@@ -468,7 +468,9 @@ impl Ui {
     }
 
     pub(crate) fn relative_motion(&mut self, event: &RelativeMotionEvent) {
-        let path = self.dispatcher.hovered.clone();
+        // The hovered path can be stale when layout moves the target under a stationary
+        // pointer; relative motion is exactly the case where no absolute move refreshes it.
+        let path = self.hit_test(self.dispatcher.last_pointer);
         let mut dom_event = Dispatchable::RelativeMotion(Event::new(*event, false));
         self.dispatch_along(&path, &mut dom_event);
     }

@@ -108,6 +108,7 @@ Every listener lives on the `Listeners` trait. A handler receives `(&mut Cx, &mu
 | Starting an HTML drag | `cx.start_drag(DragSource { .. }, \|cx, outcome\| ..)`, ending in `DragOutcome` |
 | `accesskey`, a keyboard shortcut | `.shortcut(keybind)`, which clicks the element while it is mounted |
 | Touch and touchpad gestures (no DOM name) | `.on_long_press .on_pinch` |
+| Relative pointer motion (no DOM name) | `.on_relative_motion`, delivered along the hovered path |
 | Media `seeking` | the kit `waveform(..)` option `.on_seeking(\|cx, position\| ..)` |
 | `navigator.clipboard.write` and `read` | `cx.set_clipboard(vec![(mime, bytes)])` and `cx.read_clipboard(&[mime], \|cx, data\| ..)` |
 | `navigator.clipboard.writeText` and `readText` | `cx.copy_to_clipboard(text)` and `cx.paste_from_clipboard()` |

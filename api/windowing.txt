@@ -715,6 +715,7 @@ pub windowing::WindowEvent::PointerEnter(input::pointer::PointerEvent)
 pub windowing::WindowEvent::PointerLeave(input::pointer::PointerEvent)
 pub windowing::WindowEvent::PointerMove(input::pointer::PointerEvent)
 pub windowing::WindowEvent::PointerUp(input::pointer::PointerEvent)
+pub windowing::WindowEvent::RelativeMotion(input::pointer::RelativeMotionEvent)
 pub windowing::WindowEvent::RedrawRequested
 pub windowing::WindowEvent::Resized(windowing::dpi::PhysicalSize)
 pub windowing::WindowEvent::ScaleFactorChanged(windowing::dpi::ScaleFactor)
