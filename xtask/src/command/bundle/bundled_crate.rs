@@ -69,6 +69,8 @@ pub(crate) const BUNDLED_CRATES: &[BundledCrate] = &[
             ("feature = \"client\"", "feature = \"wayland\""),
             ("feature = \"server\"", "any()"),
             ("\"./protocols/", "\"./crownos_protocols/protocols/"),
+            // Only the compositor serves the Android shell, and it needs wayland-protocols.
+            ("pub mod android_shell;\n", ""),
         ],
         ..documented("crownos_protocols", "../crownos-protocols")
     },
