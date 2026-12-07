@@ -4,6 +4,7 @@ pub use crownui::FramePacing
 pub use crownui::RunError
 pub use crownui::kit
 pub mod crownui::ext
+pub use crownui::ext::Animation
 pub use crownui::ext::AppIconPlacement
 pub use crownui::ext::AppIconRequest
 pub use crownui::ext::AppTool
@@ -48,6 +49,7 @@ pub use crownui::ext::PointerEvent
 pub use crownui::ext::Prop
 pub use crownui::ext::Renderer
 pub use crownui::ext::Runner
+pub use crownui::ext::Sample
 pub use crownui::ext::Stroke
 pub use crownui::ext::StrokeCap
 pub use crownui::ext::StrokeJoin

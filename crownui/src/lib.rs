@@ -51,6 +51,7 @@ pub mod ext {
     };
     pub use input::{Key, Keybind, KeyboardEvent, Modifiers, NamedKey, PointerEvent, WheelEvent};
     pub use layouting::LayoutEngine;
+    pub use motion::{Animation, Sample};
     pub use runtime::{InlineApp, Runner};
     pub use view::{
         AppIconRequest, AppTool, ClickEvent, DragEvent, DragLeaveEvent, DragOverEvent, DropEvent,
