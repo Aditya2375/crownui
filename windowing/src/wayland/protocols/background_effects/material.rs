@@ -90,6 +90,13 @@ fn rounded_length(length: f32) -> u32 {
     length.max(0.0).round() as u32
 }
 
+/// Saturation as the wire carries it: a non-negative Wayland fixed (24.8), so values that
+/// serialize identically compare equal.
+fn wire_saturation(saturation: f32) -> f64 {
+    let fixed = (f64::from(saturation).max(0.0) * 256.0) as i32;
+    f64::from(fixed) / 256.0
+}
+
 /// Rounds both ends of a span, as the compositor rounds each edge onto its pixel grid.
 fn rounded_span(start: f32, end: f32) -> (i32, u32) {
     let (start, end) = (start.round() as i32, end.round() as i32);
@@ -122,11 +129,14 @@ impl BackgroundEffect {
         Self {
             corner_radius: rounded_length(material.corner_radius),
             border_width: rounded_length(material.border_width),
-            blur: material.blur.map(|blur| Blur {
-                shape: shape.clone(),
-                radius: rounded_length(blur.radius),
-                tint: Argb::from_color(blur.tint),
-                saturation: f64::from(blur.saturation),
+            blur: material.blur.and_then(|blur| {
+                let radius = rounded_length(blur.radius);
+                (radius != 0).then(|| Blur {
+                    shape: shape.clone(),
+                    radius,
+                    tint: Argb::from_color(blur.tint),
+                    saturation: wire_saturation(blur.saturation),
+                })
             }),
             shadow: material.shadow.map(|shadow| Shadow {
                 shape,
@@ -181,6 +191,23 @@ mod tests {
             assert_eq!(material.blurs(), sent, "radius {radius}");
         }
         assert!(!crate::Material::default().blurs());
+    }
+
+    /// Animation noise below the wire's resolution must not produce a different effect.
+    #[test]
+    fn wire_equivalent_materials_compare_equal() {
+        let with = |saturation: f32, radius: f32| {
+            let mut material = crate::Material::thin();
+            if let Some(blur) = material.blur.as_mut() {
+                blur.saturation = saturation;
+                blur.radius = radius;
+            }
+            BackgroundEffect::from_material(&material, None)
+        };
+        assert_eq!(with(1.5, 12.0), with(1.5 + 3.0 / 1024.0, 12.2));
+        assert_ne!(with(1.5, 12.0), with(1.5 + 1.0 / 128.0, 12.0));
+        assert_eq!(with(-1.0, 12.0), with(0.0, 12.0));
+        assert_eq!(with(1.5, 0.25).blur, None);
     }
 
     #[test]

@@ -1,3 +1,8 @@
+use std::sync::{
+    Arc,
+    atomic::{AtomicU64, Ordering},
+};
+
 use crownos_protocols::background_effects::v1::client::{
     crownos_background_effect_surface_v1::CrownosBackgroundEffectSurfaceV1,
     crownos_shape_manager_v1::CrownosShapeManagerV1, crownos_shape_v1::CrownosShapeV1,
@@ -24,6 +29,7 @@ pub(crate) struct EffectProxies {
     pub(super) effect: CrownosBackgroundEffectSurfaceV1,
     pub(super) shapes: CrownosShapeManagerV1,
     pub(super) queue_handle: QueueHandle<WaylandPlatform>,
+    pub(super) direct_revision: Arc<AtomicU64>,
 }
 
 /// Owns the effect object and destroys it with the window.
@@ -32,6 +38,7 @@ pub(crate) struct BackgroundEffectSurface(pub(crate) EffectProxies);
 impl BackgroundEffectSurface {
     pub(crate) fn apply(&self, effect: &BackgroundEffect) {
         self.0.apply(effect);
+        self.0.direct_revision.fetch_add(1, Ordering::Release);
     }
 
     pub(crate) fn proxies(&self) -> EffectProxies {
@@ -40,6 +47,10 @@ impl BackgroundEffectSurface {
 }
 
 impl EffectProxies {
+    pub(crate) fn direct_revision(&self) -> u64 {
+        self.direct_revision.load(Ordering::Acquire)
+    }
+
     pub(crate) fn apply(&self, effect: &BackgroundEffect) {
         self.effect.set_corner_radius(effect.corner_radius);
         self.effect.set_border(effect.border_width);

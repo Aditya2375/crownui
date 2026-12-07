@@ -45,6 +45,7 @@ impl MaterialGlobals {
             effect: self.effects.get_effect_surface(surface, qh, NoEvents),
             shapes: self.shapes.clone(),
             queue_handle: qh.clone(),
+            direct_revision: Default::default(),
         })
     }
 }

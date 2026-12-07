@@ -70,6 +70,8 @@ pub struct RenderSurface {
     queue: EventQueue<FramePacer>,
     pacer: FramePacer,
     material: Material,
+    /// The last effect sent here, with the revision of any direct window update.
+    sent_effect: Option<(u64, BackgroundEffect)>,
     stop: StopSignal,
     stop_raiser: Option<StopRaiser>,
 }
@@ -84,6 +86,7 @@ impl RenderSurface {
             queue,
             pacer: FramePacer::default(),
             material: Material::default(),
+            sent_effect: None,
             stop,
             stop_raiser: Some(stop_raiser),
         })
@@ -192,7 +195,18 @@ impl PlatformSurface for RenderSurface {
                 .material_shapes
                 .as_deref()
                 .map(Shape::from_material_shapes);
-            effect.apply(&BackgroundEffect::from_material(&self.material, shape));
+            let wire = BackgroundEffect::from_material(&self.material, shape);
+            let direct_revision = effect.direct_revision();
+            if self
+                .sent_effect
+                .as_ref()
+                .is_none_or(|(revision, previous)| {
+                    *revision != direct_revision || *previous != wire
+                })
+            {
+                effect.apply(&wire);
+                self.sent_effect = Some((direct_revision, wire));
+            }
         }
         if let Some(rects) = &state.input_region {
             let region = self.region(rects);
