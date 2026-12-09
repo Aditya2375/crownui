@@ -81,6 +81,8 @@ pub enum StyleProp {
     Basis(Dimension),
     AlignItems(Align),
     AlignSelf(Align),
+    /// Keep content width in a column unless a parent or `align_self` says otherwise.
+    FitCross,
     Justify(Justify),
     GridColumns(Vec<GridTrack>),
     ColumnSpan(u16),
@@ -205,6 +207,7 @@ impl StyleProp {
             | Self::Basis(_)
             | Self::AlignItems(_)
             | Self::AlignSelf(_)
+            | Self::FitCross
             | Self::Justify(_)
             | Self::GridColumns(_)
             | Self::ColumnSpan(_)
@@ -304,6 +307,7 @@ impl StyleProp {
             Self::Basis(basis) => layout.flex_basis = *basis,
             Self::AlignItems(align) => layout.align_items = Some(*align),
             Self::AlignSelf(align) => layout.align_self = Some(*align),
+            Self::FitCross => layout.fit_cross = true,
             Self::Justify(justify) => layout.justify_content = Some(*justify),
             Self::GridColumns(tracks) => {
                 layout.display = Display::Grid;

@@ -1,6 +1,7 @@
 use crowntest::{Role, TestApp, role, text as text_query};
 use view::{Listeners, Semantic, Styled, bind, component};
 use widgets::{
+    hstack,
     kit::{
         ButtonOptions, ButtonShape, ButtonSize, ButtonVariant, Theme, button, icon_button, icons,
         provide_theme,
@@ -183,4 +184,25 @@ fn sizes_set_the_height_and_stretch_fills_the_column() {
         app.find(role(Role::Button).name("Wide")).bounds.size.width,
         252.0
     );
+}
+
+#[test]
+fn a_small_button_in_a_centered_row_sits_in_the_middle_of_the_row() {
+    let mut app = TestApp::new(component(|_| {
+        hstack(button("Restore").control_size(ButtonSize::Small))
+            .items_center()
+            .h(40.0)
+    }));
+    app.settle();
+    let bounds = app.find(role(Role::Button).name("Restore")).bounds;
+    assert_eq!(bounds.size.height, 28.0);
+    assert_eq!(bounds.origin.y, 6.0, "{bounds:?}");
+}
+
+#[test]
+fn a_button_in_a_column_keeps_its_content_width() {
+    let mut app = TestApp::with_size(component(|_| vstack(button("Save")).w(300.0)), 300.0, 200.0);
+    app.settle();
+    let bounds = app.find(role(Role::Button).name("Save")).bounds;
+    assert!(bounds.size.width < 150.0, "{bounds:?}");
 }
