@@ -3192,7 +3192,6 @@ dependencies = [
  "crownconfig",
  "crowntest",
  "geometry",
- "gesture",
  "graphics",
  "input",
  "insta",

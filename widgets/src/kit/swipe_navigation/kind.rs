@@ -1,10 +1,11 @@
 use std::time::Duration;
 
 use geometry::Size;
-use gesture::OverscrollNavigation;
 use input::WheelEvent;
 use reactive::{Memo, Signal, Store};
-use view::{Cx, Kind, Listener, NodeId, Prop, StyleProp, Styled, View};
+use view::{
+    Cx, Kind, Listener, NodeId, OverscrollNavigation, OverscrollStep, Prop, StyleProp, Styled, View,
+};
 
 use super::{
     bubble::bubble,
@@ -49,7 +50,7 @@ impl<F: Fn(&mut Cx, SwipeDirection) + Copy + 'static> Swipe<F> {
         step.consumed
     }
 
-    fn apply(self, cx: &mut Cx, step: gesture::OverscrollStep) {
+    fn apply(self, cx: &mut Cx, step: OverscrollStep) {
         let width = self.container.with_untracked(cx, |size| size.width);
         let current = self.shown.with_untracked(cx, |shown| *shown);
         let (next, navigate) = current.after(step, width);

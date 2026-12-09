@@ -1,4 +1,4 @@
-use gesture::{OverscrollChange, OverscrollDirection, OverscrollProgress, OverscrollStep};
+use view::{OverscrollChange, OverscrollDirection, OverscrollProgress, OverscrollStep};
 
 /// Which way a swipe navigates.
 pub type SwipeDirection = OverscrollDirection;

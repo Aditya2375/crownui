@@ -58,6 +58,9 @@ pub use event::{
     ClickEvent, DragEvent, DragLeaveEvent, DragOverEvent, DropEvent, Event, FocusEvent, InputEvent,
     LongPressEvent, PinchEvent, ScrollEvent,
 };
+pub use gesture::{
+    OverscrollChange, OverscrollDirection, OverscrollNavigation, OverscrollProgress, OverscrollStep,
+};
 pub use handler::{Handler, Listener, ListenerKind};
 pub use item_layout::ItemLayout;
 pub use layout::LayoutState;

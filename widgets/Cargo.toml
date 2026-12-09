@@ -13,7 +13,6 @@ blinc_icons = "0.5.1"
 crownconfig = { path = "../crownconfig" }
 geometry = { path = "../geometry" }
 graphics = { path = "../graphics" }
-gesture = { path = "../gesture" }
 input = { path = "../input" }
 layouting = { path = "../layouting" }
 motion = { path = "../motion" }
