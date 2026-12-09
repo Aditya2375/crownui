@@ -1,40 +1,20 @@
 use std::time::Duration;
 
-use geometry::{Point, Vector};
-use input::{PointerEvent, PointerId, PointerType, WheelDelta, WheelEvent};
+use geometry::Point;
+use input::{PointerEvent, PointerId, PointerType};
 use sctk::{
     reexports::client::{Connection, QueueHandle, protocol::wl_pointer::WlPointer},
-    seat::pointer::{
-        AxisScroll, PointerEvent as SctkPointerEvent, PointerEventKind, PointerHandler,
-    },
+    seat::pointer::{PointerEvent as SctkPointerEvent, PointerEventKind, PointerHandler},
 };
 
-use super::keymap::{pointer_button_from_evdev, sctk_cursor};
+use super::{
+    keymap::{pointer_button_from_evdev, sctk_cursor},
+    wheel::{axis_source, wheel_event},
+};
 use crate::{
     WindowEvent,
     wayland::{event_loop::WaylandPlatform, window::surface_window_id},
 };
-
-const STEPS_PER_LINE: f32 = 120.0;
-
-fn wheel_delta(horizontal: &AxisScroll, vertical: &AxisScroll) -> WheelDelta {
-    if horizontal.value120 != 0 || vertical.value120 != 0 {
-        WheelDelta::Lines(Vector::new(
-            horizontal.value120 as f32 / STEPS_PER_LINE,
-            vertical.value120 as f32 / STEPS_PER_LINE,
-        ))
-    } else if horizontal.discrete != 0 || vertical.discrete != 0 {
-        WheelDelta::Lines(Vector::new(
-            horizontal.discrete as f32,
-            vertical.discrete as f32,
-        ))
-    } else {
-        WheelDelta::Pixels(Vector::new(
-            horizontal.absolute as f32,
-            vertical.absolute as f32,
-        ))
-    }
-}
 
 fn event_time(kind: &PointerEventKind) -> Duration {
     let millis = match kind {
@@ -128,12 +108,24 @@ impl PointerHandler for WaylandPlatform {
                 PointerEventKind::Axis {
                     ref horizontal,
                     ref vertical,
+                    source,
                     ..
-                } => WindowEvent::Wheel(WheelEvent {
-                    delta: wheel_delta(horizontal, vertical),
-                    position: pointer_event.position,
-                    modifiers,
-                }),
+                } => {
+                    if let Some(source) = source {
+                        devices.axis_source = axis_source(source);
+                    }
+                    let Some(wheel) = wheel_event(
+                        horizontal,
+                        vertical,
+                        devices.axis_source,
+                        pointer_event.position,
+                        modifiers,
+                        pointer_event.timestamp,
+                    ) else {
+                        continue;
+                    };
+                    WindowEvent::Wheel(wheel)
+                }
             };
             self.push_window_event(window_id, window_event);
         }

@@ -24,6 +24,7 @@ mod lazy;
 mod lazy_index;
 mod listeners;
 mod modifier;
+mod momentum;
 mod node;
 mod pointer_events;
 mod prop;

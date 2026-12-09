@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 #![deny(missing_docs)]
 
+mod axis_source;
 mod gesture;
 mod key;
 mod keybind;
@@ -10,6 +11,7 @@ mod pointer;
 mod text_input;
 mod wheel;
 
+pub use axis_source::AxisSource;
 pub use gesture::{GesturePhase, TouchpadGesture};
 pub use key::{Key, NamedKey, PhysicalKey};
 pub use keybind::{Keybind, KeybindParseError};
