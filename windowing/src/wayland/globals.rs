@@ -5,8 +5,8 @@ use sctk::{
         protocols::wp::{
             idle_inhibit::zv1::client::zwp_idle_inhibit_manager_v1::ZwpIdleInhibitManagerV1,
             pointer_gestures::zv1::client::zwp_pointer_gestures_v1::ZwpPointerGesturesV1,
-            relative_pointer::zv1::client::zwp_relative_pointer_manager_v1::ZwpRelativePointerManagerV1,
             presentation_time::client::wp_presentation::WpPresentation,
+            relative_pointer::zv1::client::zwp_relative_pointer_manager_v1::ZwpRelativePointerManagerV1,
             text_input::zv3::client::zwp_text_input_manager_v3::ZwpTextInputManagerV3,
         },
     },

@@ -1,4 +1,7 @@
-use input::{KeyboardEvent, Modifiers, PointerEvent, RelativeMotionEvent, TextInputEvent, TouchpadGesture, WheelEvent};
+use input::{
+    KeyboardEvent, Modifiers, PointerEvent, RelativeMotionEvent, TextInputEvent, TouchpadGesture,
+    WheelEvent,
+};
 
 use crate::dpi::{PhysicalSize, ScaleFactor};
 

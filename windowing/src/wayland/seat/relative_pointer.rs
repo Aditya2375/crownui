@@ -9,10 +9,7 @@ use sctk::{
     },
 };
 
-use crate::{
-    WindowEvent,
-    wayland::event_loop::WaylandPlatform,
-};
+use crate::{WindowEvent, wayland::event_loop::WaylandPlatform};
 
 /// The relative-pointer object of one seat's pointer.
 pub(crate) struct SeatRelativePointer {
@@ -74,7 +71,10 @@ impl Dispatch2<ZwpRelativePointerV1, WaylandPlatform> for RelativeData {
                 window_id,
                 WindowEvent::RelativeMotion(input::RelativeMotionEvent {
                     delta: geometry::Vector::new(dx as f32, dy as f32),
-                    delta_unaccelerated: geometry::Vector::new(dx_unaccel as f32, dy_unaccel as f32),
+                    delta_unaccelerated: geometry::Vector::new(
+                        dx_unaccel as f32,
+                        dy_unaccel as f32,
+                    ),
                 }),
             );
         }

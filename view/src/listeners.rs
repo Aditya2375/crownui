@@ -1,4 +1,6 @@
-use input::{Keybind, KeyboardEvent, PointerEvent, RelativeMotionEvent, TextInputEvent, WheelEvent};
+use input::{
+    Keybind, KeyboardEvent, PointerEvent, RelativeMotionEvent, TextInputEvent, WheelEvent,
+};
 
 use crate::{
     Cx,
