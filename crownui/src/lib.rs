@@ -49,7 +49,10 @@ pub mod ext {
         Paint, Path, PathCommand, Renderer, Stroke, StrokeCap, StrokeJoin, TextLayout, TextStyle,
         TextSystem,
     };
-    pub use input::{Key, Keybind, KeyboardEvent, Modifiers, NamedKey, PointerEvent, WheelEvent};
+    pub use input::{
+        AxisSource, Key, Keybind, KeyboardEvent, Modifiers, NamedKey, PointerButton, PointerEvent,
+        WheelDelta, WheelEvent,
+    };
     pub use layouting::LayoutEngine;
     pub use motion::{Animation, Sample};
     pub use runtime::{InlineApp, Runner};
@@ -60,6 +63,6 @@ pub mod ext {
     };
     pub use windowing::{
         AppIconPlacement, AppWindows, ApplicationHandler, ClipboardReadId, DropAcceptance,
-        Platform, PlatformSurface,
+        Platform, PlatformSurface, WindowEvent,
     };
 }
