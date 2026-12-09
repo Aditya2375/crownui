@@ -71,11 +71,12 @@ pub use keybind_input::{KeybindInputKind, KeybindInputOptions, keybind_input};
 pub use layouts::{
     HERO_CARD_RADIUS, HERO_COLUMN_WIDTH, HeroStep, HeroWizardKind, SidebarCardKind,
     SidebarCollapseKind, SidebarItemKind, SidebarItemOptions, SidebarItemVariant, SidebarMenuKind,
-    SidebarSectionKind, SidebarSeparatorKind, SidebarShellKind, SlideTransitionKind, WizardKind,
-    WizardPageKind, WizardRailKind, hero_pane, hero_wizard, sidebar, sidebar_brand,
-    sidebar_collapse, sidebar_column, sidebar_group, sidebar_item, sidebar_search, sidebar_section,
-    sidebar_separator, sidebar_subitem, sidebar_with_header, slide_transition, wizard,
-    wizard_footer, wizard_page, wizard_rail, wizard_scroll,
+    SidebarOptions, SidebarSectionKind, SidebarSeparatorKind, SidebarShellKind,
+    SlideTransitionKind, WizardKind, WizardPageKind, WizardRailKind, hero_pane, hero_wizard,
+    sidebar, sidebar_brand, sidebar_collapse, sidebar_column, sidebar_group, sidebar_item,
+    sidebar_search, sidebar_section, sidebar_separator, sidebar_subitem, sidebar_with_header,
+    slide_transition, use_sidebar_compact, wizard, wizard_footer, wizard_page, wizard_rail,
+    wizard_scroll,
 };
 pub use level_meter::{LevelMeterKind, LevelMeterOptions, level_meter};
 #[cfg(feature = "audio")]

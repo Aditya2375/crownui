@@ -1,5 +1,6 @@
 ---
 source: widgets/tests/kit_previews.rs
+assertion_line: 10
 expression: app.snapshot()
 ---
 ## semantics
@@ -22,6 +23,9 @@ stack > stack > kit_sidebar_item > stack[2] > svg[1] @34,33 18x18 absolute w-18 
 stack > stack > kit_sidebar_item > text[3] @62,33.6 178.8x16.8 grow-1
 stack > stack > kit_sidebar_item > stack[4] @246.8,34.8 7.2x14.4 flex-row gap-6/6
 stack > stack > kit_sidebar_item > stack[4] > text @246.8,34.8 7.2x14.4 
+stack > stack > kit_sidebar_item > stack[5] @270,30.8 0x0 flex-row absolute
+stack > stack > kit_sidebar_item > stack[5] > show @270,30.8 0x0 
+stack > stack > kit_sidebar_item > stack[5] > show > stack @270,30.8 0x0 
 stack > stack > kit_sidebar_item[1] @24,60 240x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > stack > kit_sidebar_item[1] > stack @24.5,60.5 239x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > stack > kit_sidebar_item[1] > stack[1] @24,60 240x36 absolute
@@ -39,6 +43,9 @@ stack > stack > kit_sidebar_item[1] > stack[4] > kit_button > stack[2] @226,64 2
 stack > stack > kit_sidebar_item[1] > stack[4] > kit_button > stack[3] @232.5,70.5 15x15 flex-row
 stack > stack > kit_sidebar_item[1] > stack[4] > kit_button > stack[3] > svg @232.5,70.5 15x15 w-15 h-15
 stack > stack > kit_sidebar_item[1] > stack[4] > kit_button > stack[3] > text[1] @232.5,70.8 36x14.4 absolute opacity-0
+stack > stack > kit_sidebar_item[1] > stack[5] @270,66.8 0x0 flex-row absolute
+stack > stack > kit_sidebar_item[1] > stack[5] > show @270,66.8 0x0 
+stack > stack > kit_sidebar_item[1] > stack[5] > show > stack @270,66.8 0x0 
 stack > stack > kit_sidebar_item[2] @24,96 240x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > stack > kit_sidebar_item[2] > stack @24.5,96.5 239x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > stack > kit_sidebar_item[2] > stack[1] @24,96 240x36 absolute opacity-0
@@ -50,6 +57,9 @@ stack > stack > kit_sidebar_item[2] > stack[2] > svg[1] @34,105 18x18 absolute w
 stack > stack > kit_sidebar_item[2] > text[3] @62,105.6 179x16.8 grow-1
 stack > stack > kit_sidebar_item[2] > stack[4] @247,110.5 7x7 flex-row gap-6/6
 stack > stack > kit_sidebar_item[2] > stack[4] > stack @247,110.5 7x7 w-7 h-7 bg-#4ade80ff rounded-3.5
+stack > stack > kit_sidebar_item[2] > stack[5] @270,102.8 0x0 flex-row absolute
+stack > stack > kit_sidebar_item[2] > stack[5] > show @270,102.8 0x0 
+stack > stack > kit_sidebar_item[2] > stack[5] > show > stack @270,102.8 0x0 
 
 ## frame
 clear #00000000
@@ -111,3 +121,15 @@ layer
       layer at 223,14.5
         layer
           fill 0,0 7x7 r3.5 #4ade80ff
+layer at 24,24
+  layer at 246,6.8
+    layer
+      layer
+layer at 24,60
+  layer at 246,6.8
+    layer
+      layer
+layer at 24,96
+  layer at 246,6.8
+    layer
+      layer

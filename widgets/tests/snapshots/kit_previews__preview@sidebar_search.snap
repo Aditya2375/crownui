@@ -1,5 +1,6 @@
 ---
 source: widgets/tests/kit_previews.rs
+assertion_line: 10
 expression: app.snapshot()
 ---
 ## semantics
@@ -18,6 +19,7 @@ stack > kit_sidebar_shell > kit_sidebar_menu @30,30 260x260 p-12 gap-6/6 w-260
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section @42,42 236x104 gap-2/2
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack @42,42 236x26 pt-0 pr-10 pb-0 pl-10 h-26
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack > text @52,42 216x14.4 
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack > stack[1] @42,47.5 236x1 absolute w-100% h-1 bg-#262628ff opacity-0
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] @42,70 236x76 gap-4/4
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item @42,70 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack @42.5,70.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
@@ -28,6 +30,9 @@ stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > 
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack[2] > svg @52,79 18x18 w-18 h-18 opacity-0
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack[2] > svg[1] @52,79 18x18 absolute w-18 h-18
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > text[3] @80,79.6 188x16.8 grow-1
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack[4] @284,76.8 0x0 flex-row absolute
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack[4] > show @284,76.8 0x0 
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item > stack[4] > show > stack @284,76.8 0x0 
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] @42,110 236x36 flex-row pt-0 pr-10 pb-0 pl-10 h-36
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack @42.5,110.5 235x35 absolute bg-#ffffff0e rounded-18 opacity-0
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[1] @42,110 236x36 absolute opacity-0
@@ -37,6 +42,9 @@ stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > 
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[2] > svg @52,119 18x18 w-18 h-18
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[2] > svg[1] @52,119 18x18 absolute w-18 h-18 opacity-0
 stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > text[3] @80,119.6 188x16.8 grow-1
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[4] @284,116.8 0x0 flex-row absolute
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[4] > show @284,116.8 0x0 
+stack > kit_sidebar_shell > kit_sidebar_menu > kit_sidebar_section > stack[1] > kit_sidebar_item[1] > stack[4] > show > stack @284,116.8 0x0 
 stack > kit_sidebar_shell > stack[1] @290,30 160x260 gap-6/6 grow-1
 stack > kit_sidebar_shell > stack[1] > stack @290,30 160x34 flex-row gap-8/8
 stack > kit_sidebar_shell > stack[1] > stack > spacer @290,30 0x34 grow-1
@@ -125,6 +133,14 @@ layer
         stroke1 0.5,0.5 159x219 r15.5 #27272aff
         layer
           text "Inbox" at 0,0
+layer at 42,70
+  layer at 242,6.8
+    layer
+      layer
+layer at 42,110
+  layer at 242,6.8
+    layer
+      layer
 layer at 298,30
   layer at 0,40
     layer
