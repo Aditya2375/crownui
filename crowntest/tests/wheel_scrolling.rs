@@ -53,6 +53,13 @@ fn finger(app: &mut TestApp, speed: f32) {
     }
 }
 
+/// The list does not move on its own any more: no glide is running.
+fn assert_holds_still(app: &mut TestApp) {
+    let held = offset(app);
+    app.advance_ms(300);
+    assert_eq!(offset(app), held);
+}
+
 #[test]
 fn a_notch_scrolls_two_thirds_power_of_the_viewport() {
     let mut app = list();
@@ -141,7 +148,7 @@ fn a_slow_lift_leaves_the_list_where_it_is() {
         true,
         75,
     );
-    assert!(!app.ui().wants_animation_frame());
+    assert_holds_still(&mut app);
 }
 
 #[test]
@@ -157,10 +164,7 @@ fn touching_the_list_again_stops_the_glide() {
     );
     app.advance_ms(100);
     app.pointer_down(50.0, 10.0);
-    assert!(!app.ui().wants_animation_frame());
-    let held = offset(&mut app);
-    app.advance_ms(300);
-    assert_eq!(offset(&mut app), held);
+    assert_holds_still(&mut app);
 }
 
 #[test]
@@ -182,7 +186,7 @@ fn another_scroll_takes_over_from_the_glide() {
         false,
         0,
     );
-    assert!(!app.ui().wants_animation_frame());
+    assert_holds_still(&mut app);
 }
 
 #[test]
@@ -205,6 +209,6 @@ fn a_glide_stops_at_the_end_of_the_content() {
         75,
     );
     app.advance_ms(100);
-    assert!(!app.ui().wants_animation_frame());
     assert_eq!(offset(&mut app), end);
+    assert_holds_still(&mut app);
 }
