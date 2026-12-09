@@ -7,7 +7,7 @@ use gesture::{
 };
 use input::{
     Key, KeyboardEvent, Modifiers, NamedKey, PointerButton, PointerEvent, PointerId,
-    TextInputEvent, TouchpadGesture, WheelEvent,
+    RelativeMotionEvent, TextInputEvent, TouchpadGesture, WheelEvent,
 };
 use layouting::Overflow;
 use smallvec::SmallVec;
@@ -464,6 +464,14 @@ impl Ui {
         let path = self.dispatcher.hovered.clone();
         let mut dom_event =
             Dispatchable::Pointer(ListenerKind::PointerMove, Event::new(*event, false));
+        self.dispatch_along(&path, &mut dom_event);
+    }
+
+    pub(crate) fn relative_motion(&mut self, event: &RelativeMotionEvent) {
+        // The hovered path can be stale when layout moves the target under a stationary
+        // pointer; relative motion is exactly the case where no absolute move refreshes it.
+        let path = self.hit_test(self.dispatcher.last_pointer);
+        let mut dom_event = Dispatchable::RelativeMotion(Event::new(*event, false));
         self.dispatch_along(&path, &mut dom_event);
     }
 

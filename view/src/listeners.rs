@@ -1,4 +1,6 @@
-use input::{Keybind, KeyboardEvent, PointerEvent, TextInputEvent, WheelEvent};
+use input::{
+    Keybind, KeyboardEvent, PointerEvent, RelativeMotionEvent, TextInputEvent, WheelEvent,
+};
 
 use crate::{
     Cx,
@@ -37,6 +39,9 @@ pub trait Listeners: Styled {
         on_pointer_up(PointerEvent) => PointerUp;
         /// DOM `pointermove`.
         on_pointer_move(PointerEvent) => PointerMove;
+        /// Pointer motion relative to itself, even at a screen edge; an extension the DOM
+        /// lacks, for edge-push gestures and grabbed pointers.
+        on_relative_motion(RelativeMotionEvent) => RelativeMotion;
         /// DOM `pointerenter`.
         on_pointer_enter(PointerEvent) => PointerEnter;
         /// DOM `pointerleave`.

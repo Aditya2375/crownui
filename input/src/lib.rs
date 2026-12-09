@@ -15,6 +15,6 @@ pub use key::{Key, NamedKey, PhysicalKey};
 pub use keybind::{Keybind, KeybindParseError};
 pub use keyboard::KeyboardEvent;
 pub use modifiers::Modifiers;
-pub use pointer::{PointerButton, PointerEvent, PointerId, PointerType};
+pub use pointer::{PointerButton, PointerEvent, PointerId, PointerType, RelativeMotionEvent};
 pub use text_input::TextInputEvent;
 pub use wheel::{WheelDelta, WheelEvent};

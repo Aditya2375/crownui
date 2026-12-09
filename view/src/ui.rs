@@ -244,6 +244,7 @@ impl Ui {
             WindowEvent::PointerMove(pointer) | WindowEvent::PointerEnter(pointer) => {
                 self.pointer_move(pointer)
             }
+            WindowEvent::RelativeMotion(motion) => self.relative_motion(motion),
             WindowEvent::PointerLeave(pointer) => self.pointer_leave(pointer),
             WindowEvent::PointerCancel(pointer) => self.pointer_cancel(pointer),
             WindowEvent::Wheel(wheel) => self.wheel(wheel, false),
