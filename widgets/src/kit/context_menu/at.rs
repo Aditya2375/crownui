@@ -1,18 +1,18 @@
 use geometry::Point;
 use input::{Key, NamedKey};
+use motion::Curve;
 use reactive::Signal;
 use view::{
     Cx, Edges, Element, Kind, Listener, NodeId, StyleProp, Styled, ViewSeq, bind, component, show,
 };
 
 use super::{container::context_menu, placement::place_at};
-use crate::{
-    stack::vstack,
-    util::window_cover::WindowCover,
-    util::{anchored_popup::instant, spring},
-};
+
+use crate::{stack::vstack, util::spring, util::window_cover::WindowCover};
 
 const APPEAR_SCALE: f32 = 0.95;
+/// How long a closing menu takes to fade out.
+const EXIT_MILLIS: u64 = 120;
 
 /// The kind behind [`context_menu_at`].
 pub struct ContextMenuAtKind<F> {
@@ -107,7 +107,7 @@ where
                                 items,
                             })
                             .exit(|style| style.opacity(0.0))
-                            .transition(instant()),
+                            .transition(Curve::ease_out(EXIT_MILLIS)),
                         )
                     })
                 },

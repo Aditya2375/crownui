@@ -66,6 +66,15 @@ fn escape_closes_the_menu() {
 }
 
 #[test]
+fn the_menu_fades_out_instead_of_vanishing_in_one_frame() {
+    let mut app = opened(Point::new(300.0, 200.0));
+    app.press_key("Escape").advance_ms(40);
+    assert!(app.is_animating(), "the menu left in a single frame");
+    app.settle();
+    assert!(!app.exists(role(Role::Menu)));
+}
+
+#[test]
 fn a_press_outside_closes_the_menu_without_reaching_what_is_under_it() {
     let mut app = opened(Point::new(300.0, 200.0));
     let open = app

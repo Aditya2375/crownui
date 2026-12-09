@@ -2,9 +2,6 @@ use std::time::Duration;
 
 use crate::{Animatable, Curve};
 
-const SETTLE_DISPLACEMENT: f32 = 1e-3;
-const SETTLE_VELOCITY: f32 = 1e-2;
-
 /// One animation segment of a property.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Animation<T: Animatable> {
@@ -58,8 +55,7 @@ impl<T: Animatable> Animation<T> {
                     self.initial_velocity
                         .scale(coefficients.velocity_from_velocity),
                 );
-                let finished = displacement.magnitude() < SETTLE_DISPLACEMENT
-                    && velocity.magnitude() < SETTLE_VELOCITY;
+                let finished = T::is_settled(displacement, velocity);
                 Sample {
                     value: if finished {
                         self.to
@@ -106,7 +102,7 @@ impl<T: Animatable> Animation<T> {
 
 #[cfg(test)]
 mod tests {
-    use geometry::Point;
+    use geometry::{Point, Rect, Size};
 
     use super::*;
     use crate::Spring;
@@ -118,6 +114,44 @@ mod tests {
         let sample = animation.sample(Duration::from_secs(3));
         assert!(sample.finished);
         assert_eq!(sample.value, 100.0);
+    }
+
+    #[test]
+    fn a_rect_snaps_to_its_target_within_half_a_pixel() {
+        let to = Rect::new(Point::ZERO, Size::new(260.0, 32.0));
+        let animation = Animation::new(
+            Rect::new(Point::ZERO, Size::new(160.0, 32.0)),
+            to,
+            Rect::new(Point::ZERO, Size::ZERO),
+            Duration::ZERO,
+            Spring::snappy().into(),
+        );
+        let early = animation.sample(Duration::from_millis(100));
+        assert!(!early.finished);
+        let mut finished_at = None;
+        for millis in (0..2000).step_by(8) {
+            if animation.sample(Duration::from_millis(millis)).finished {
+                finished_at = Some(millis);
+                break;
+            }
+        }
+        let finished_at = finished_at.expect("the spring never settled");
+        assert!(finished_at < 900, "settled after {finished_at} ms");
+        assert_eq!(
+            animation.sample(Duration::from_millis(finished_at)).value,
+            to
+        );
+    }
+
+    #[test]
+    fn unitless_values_keep_a_fine_tolerance() {
+        let animation = Animation::new(0.0_f32, 1.0, 0.0, Duration::ZERO, Spring::smooth().into());
+        let mut finished_at = Duration::ZERO;
+        while !animation.sample(finished_at).finished {
+            finished_at += Duration::from_millis(4);
+        }
+        let before = animation.sample(finished_at - Duration::from_millis(4));
+        assert!((before.value - 1.0).abs() < 0.01, "{before:?}");
     }
 
     #[test]
