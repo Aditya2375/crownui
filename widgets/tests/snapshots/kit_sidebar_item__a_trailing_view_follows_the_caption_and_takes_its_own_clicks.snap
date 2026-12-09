@@ -27,6 +27,9 @@ stack > kit_sidebar_item > stack[4] > kit_button[1] > stack[2] @214,12 28x28 abs
 stack > kit_sidebar_item > stack[4] > kit_button[1] > stack[3] @220.5,18.5 15x15 flex-row
 stack > kit_sidebar_item > stack[4] > kit_button[1] > stack[3] > svg @220.5,18.5 15x15 w-15 h-15
 stack > kit_sidebar_item > stack[4] > kit_button[1] > stack[3] > text[1] @220.5,18.8 36x14.4 absolute opacity-0
+stack > kit_sidebar_item > stack[5] @258,14.8 0x0 flex-row absolute
+stack > kit_sidebar_item > stack[5] > show @258,14.8 0x0 
+stack > kit_sidebar_item > stack[5] > show > stack @258,14.8 0x0 
 stack > text[1] @8,44 244x16.8 
 
 ## frame
@@ -60,3 +63,7 @@ layer
             restore
   layer at 8,44
     text "ejected" at 0,0
+layer at 8,8
+  layer at 250,6.8
+    layer
+      layer
